@@ -109,6 +109,9 @@
   .miss-where{font-size:13px;color:var(--muted);margin-top:4px;transition:opacity .6s}
   .miss.fade .miss-word,.miss.fade .miss-where{opacity:0;transform:translateY(6px)}
   .kangen{text-align:center}
+  .note.dm{display:block;width:100%;margin:12px 0 0;font:inherit;font-size:16px;line-height:1.5;padding:10px 12px;border-radius:8px;
+           border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);resize:vertical;min-height:84px}
+  .note.dm::placeholder{color:#a9a1c4}
   .kangen h3{font-family:"Pixelify Sans";font-size:24px;margin:0 0 4px}
   .kbtn{font-size:46px;line-height:1;border:0;cursor:pointer;background:rgba(255,159,180,.15);width:96px;height:96px;border-radius:50%;margin-top:10px;
         box-shadow:0 0 0 0 rgba(255,122,156,.5);animation:beat 1.6s ease-in-out infinite;transition:transform .15s}
@@ -528,7 +531,16 @@
       <p>Nggak usah ngetik apa-apa. Tap aja.</p>
       <button class="kbtn" id="kangenBtn" aria-label="kirim kangen">💗</button>
       <div class="mstatus" id="kangenStatus"></div>
-      <p class="fine">bulan bakal nyampein ke si pembawa lentera 🏮</p>
+      <p class="fine">(sekali tap, kangenmu langsung bunyi jadi notifikasi di HP si pembawa lentera 🔔🏮)</p>
+    </div>
+
+    <div class="card reveal kangen" id="dmBox">
+      <h3>Mau ngomong langsung?</h3>
+      <p>Ke si pembawa lentera. Apa aja boleh: cerita hari ini, pertanyaan, atau cuma "hai".</p>
+      <textarea id="dmText" class="note dm" maxlength="500" rows="3" placeholder="tulis pesanmu di sini…"></textarea>
+      <div class="brow"><button class="btn" id="dmSend">kirim 🏮</button></div>
+      <div class="mstatus" id="dmStatus"></div>
+      <p class="fine">(pesanmu langsung masuk ke notifikasi HP si pembawa lentera. cuma dia yang baca 🔔)</p>
     </div>
   </section>
 
@@ -1957,6 +1969,22 @@ document.addEventListener('copy',()=>toast('dicopy buat siapa hayo 👀'));
       if(!r.ok||!j.ok)throw 0; st.textContent=replies[n++%replies.length]; toast('💗 terkirim');}
     catch(e){st.textContent='Belum kekirim. Coba tap lagi sebentar ya.';}
     setTimeout(()=>{btn.disabled=false;},20000);
+  });
+})();
+// 9b. pesan langsung ke si pembawa lentera
+(() => {
+  const box=$('#dmText'),btn=$('#dmSend'),st=$('#dmStatus');
+  if(!WORKER_URL){$('#dmBox').style.display='none';return;}
+  const done=["Terkirim! Kayaknya ada HP yang baru aja bunyi 🔔","Sampai. Pesanmu udah di tangan si pembawa lentera 🏮","Udah nyampe. Sekarang dia pasti lagi senyum-senyum baca 🤭"];
+  let n=0;
+  btn.addEventListener('click',async()=>{
+    const v=box.value.trim(); if(!v){st.textContent='Tulis sesuatu dulu ya 🙂';box.focus();return;}
+    btn.disabled=true; st.textContent='lagi dikirim…';
+    const fd=new FormData(); fd.append('message','💌 Pesan langsung dari dia:\n\n'+v.slice(0,500));
+    try{const r=await fetch(WORKER_URL,{method:'POST',body:fd});const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.ok)throw 0; st.textContent=done[n++%done.length]; box.value=''; toast('💌 terkirim');}
+    catch(e){st.textContent='Belum kekirim. Pesannya masih di kotak, coba kirim lagi sebentar ya.';}
+    btn.disabled=false;
   });
 })();
 
