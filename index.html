@@ -222,6 +222,13 @@
           opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .35s .05s,transform .35s .05s}
   #kosFab.show{opacity:1;transform:none;pointer-events:auto}
   body.menu-open #kosFab{opacity:0;pointer-events:none}
+  /* tombol mengambang (kecuali musik) samar dulu biar nggak ganggu baca; jelas lagi pas disentuh/diarahkan */
+  #gameFab.show,#kosFab.show,#dmFab{opacity:.3}
+  #dmFab{transition:opacity .25s,transform .15s}
+  #gameFab.show:hover,#gameFab.show:focus-visible,#gameFab.show:active,#gameFab[aria-expanded="true"],
+  #kosFab.show:hover,#kosFab.show:focus-visible,#kosFab.show:active,
+  #dmFab:hover,#dmFab:focus-visible,#dmFab:active{opacity:1}
+  body.menu-open #kosFab.show{opacity:0}
   #gameMenu{position:fixed;left:16px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:12;width:min(300px,calc(100vw - 32px));
             background:#fff7ea;color:#2a1b3d;border-radius:16px;padding:10px;box-shadow:0 14px 34px rgba(0,0,0,.45);
             transform-origin:bottom left;animation:menuIn .22s ease}
