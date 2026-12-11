@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Antrean Lentera</title>
+<meta name="description" content="Game angkat telepon: beresin masalah penelepon sebelum sabarnya habis.">
+<meta name="theme-color" content="#1c2a5a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#fff7ea;--muted:#cfc6e6;--gold:#f2c14e;--blue:#2453a8;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14)}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0}
+  body{background:linear-gradient(180deg,#14204a,#2a3a78);background-attachment:fixed;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+  header{display:flex;justify-content:space-between;align-items:center}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 0}
+  .sound{background:none;border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+  h1{font-family:"Pixelify Sans";font-size:34px;margin:8px 0 0;text-align:center;line-height:1.1}
+  .sub{text-align:center;color:var(--muted);margin:4px 0 14px;font-size:14px}
+  .hud{display:flex;justify-content:space-between;font-family:"Pixelify Sans";font-size:14px;color:var(--muted);margin-bottom:8px}
+  .hud b{color:var(--ink)}
+  /* meja CS */
+  .desk{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-height:330px}
+  .phone{display:flex;align-items:center;gap:12px}
+  .avatar{width:56px;height:56px;border-radius:50%;background:#fff7ea;display:grid;place-items:center;font-size:30px;flex:none;box-shadow:0 0 0 3px var(--gold)}
+  .avatar.ring{animation:ring .5s infinite}
+  @keyframes ring{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+  .who b{display:block;font-family:"Pixelify Sans";font-size:18px}
+  .who small{color:var(--muted)}
+  .bubble{position:relative;background:#fff7ea;color:#2a1b3d;border-radius:12px;padding:12px 14px;margin:14px 0 10px;font-weight:600;min-height:3.2em}
+  .bubble:before{content:"";position:absolute;top:-8px;left:22px;border:8px solid transparent;border-top:0;border-bottom-color:#fff7ea}
+  .patience{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin:4px 0 2px}
+  .patience i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff7a7a,#ffd36e,#7fe0a0);transform-origin:left;transition:transform .1s linear}
+  .plabel{font-size:12px;color:var(--muted)}
+  .opts{display:grid;gap:10px;margin-top:14px}
+  .opt{font:inherit;font-weight:600;text-align:left;border:0;border-radius:10px;padding:12px 14px;background:#fff7ea;color:#2a1b3d;cursor:pointer;box-shadow:0 4px 0 #bdb3d6}
+  .opt:active{transform:translateY(3px);box-shadow:0 1px 0 #bdb3d6}
+  .opt.good{background:#c8f2d2;box-shadow:0 4px 0 #6fbf86}
+  .opt.bad{background:#ffd0d0;box-shadow:0 4px 0 #d98a8a}
+  .opt:disabled{cursor:default}
+  .react{min-height:1.5em;margin-top:10px;font-weight:700;color:#fff2c2;text-align:center}
+  .center{text-align:center}
+  .btn{font-family:"Pixelify Sans";font-size:17px;border:0;cursor:pointer;color:#2a1b3d;background:var(--gold);padding:11px 20px;border-radius:4px;box-shadow:0 4px 0 #b9862a}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b9862a}
+  .result h2{font-family:"Pixelify Sans";font-size:28px;margin:6px 0}
+  .bigscore{font-family:"Pixelify Sans";font-size:56px;color:var(--gold);line-height:1}
+  .title{display:inline-block;margin:8px 0 12px;padding:4px 12px;border:2px solid var(--gold);border-radius:20px;font-family:"Pixelify Sans"}
+  .msg{margin-top:22px;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center}
+  .msg h3{font-family:"Pixelify Sans";font-size:20px;margin:0 0 4px}
+  .msg p{color:var(--muted);font-size:14px;margin:0 0 10px}
+  .msg textarea{display:block;width:100%;font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;border-radius:8px;resize:vertical;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink)}
+  .msg textarea::placeholder{color:#a9a1c4}
+  .mst{min-height:1.4em;margin-top:8px;font-weight:700;font-size:14px;color:#fff2c2}
+  .fine{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px}
+  @media (prefers-reduced-motion:reduce){.avatar.ring{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="back" href="./">← balik ke cerita</a><button class="sound" id="sound">🔈 suara: nyala</button></header>
+  <h1>Antrean Lentera</h1>
+  <p class="sub">Telepon masuk terus. Pilih jawaban yang paling pas sebelum sabarnya penelepon habis.</p>
+
+  <div class="hud"><span>telepon <b id="num">0</b>/10</span><span>kepuasan <b id="score">0</b></span><span>combo <b id="combo">0</b></span></div>
+  <div class="desk" id="desk">
+    <div class="center" id="start">
+      <div style="font-size:54px;margin:18px 0 4px">🎧</div>
+      <p style="margin:0 0 4px"><b>Shift malam dimulai.</b></p>
+      <p style="color:var(--muted);margin:0 0 18px;font-size:14px">10 telepon. Jawab benar = kepuasan naik.<br>Kelamaan mikir = penelepon keburu kesel.</p>
+      <button class="btn" id="go">angkat telepon pertama ☎️</button>
+    </div>
+    <div id="call" hidden>
+      <div class="phone"><div class="avatar" id="av">👨</div><div class="who"><b id="name"></b><small id="tag"></small></div></div>
+      <div class="bubble" id="q"></div>
+      <div class="patience"><i id="bar"></i></div><div class="plabel">sabarnya penelepon</div>
+      <div class="opts" id="opts"></div>
+      <div class="react" id="react"></div>
+    </div>
+    <div class="center result" id="result" hidden>
+      <h2>Shift selesai! 🎉</h2>
+      <div class="bigscore" id="final"></div>
+      <div style="color:var(--muted);font-size:13px">poin kepuasan</div>
+      <div class="title" id="rank"></div>
+      <p id="rankText" style="margin:0 0 16px"></p>
+      <button class="btn" id="again">shift lagi ↺</button>
+    </div>
+  </div>
+
+  <div class="msg" id="gameMsg">
+    <h3>💌 Habis shift, mau cerita?</h3>
+    <p>Telepon paling nyebelin hari ini, atau yang paling bikin senyum. Tulis aja.</p>
+    <textarea id="msgText" maxlength="500" rows="3" placeholder="tulis pesanmu di sini…"></textarea>
+    <div class="center" style="margin-top:10px"><button class="btn" id="msgSend">kirim 🏮</button></div>
+    <div class="mst" id="msgSt"></div>
+    <p class="fine">(pesanmu langsung masuk ke notifikasi HP si pembawa lentera 🔔)</p>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const $=s=>document.querySelector(s);
+const WORKER_URL="https://kotak-pos-lentera.horosphoibos.workers.dev/";
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+
+/* suara kecil */
+let ac=null, soundOn=store.get('antre_sound',true);
+function tone(f,d=.1,type='triangle',v=.07){if(!soundOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02);}catch(e){}}
+const sfx={ring:()=>{tone(880,.08);setTimeout(()=>tone(988,.08),110);},good:()=>{tone(660,.08);setTimeout(()=>tone(990,.12),80);},bad:()=>tone(200,.18,'square',.05),end:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.2),i*120))};
+const setSound=()=>{$('#sound').textContent=soundOn?'🔈 suara: nyala':'🔇 suara: mati';};
+$('#sound').onclick=()=>{soundOn=!soundOn;store.set('antre_sound',soundOn);setSound();};setSound();
+
+/* penelepon: [avatar, nama, keterangan, pertanyaan, jawaban benar, [jawaban salah, reaksi], ...] */
+const CALLS=[
+  ['👨','Pak Darto','nasabah setia','Mbak, saya lupa PIN. Udah coba tiga kali, sekarang keblokir…',
+    'Baik Pak, saya bantu arahkan buat reset PIN sesuai prosedurnya ya.',[['Coba aja 1234, Pak. Biasanya itu.','"Hah? Kok gitu?" 😤'],['Wah, ikhlaskan saja, Pak.','"Ikhlas gimana, itu tabungan saya!" 😠']]],
+  ['👩','Bu Rina','buru-buru','Kartu saya ketelan mesin ATM! Gimana dong?!',
+    'Tenang, Bu. Kita blokir dulu kartunya, terus saya bantu urus kartu penggantinya.',[['Coba Ibu tepuk-tepuk mesinnya.','"Mbak bercanda ya?" 😤'],['Mesinnya lagi lapar, Bu.','"…" 😑 (lucu sih, tapi nggak nolong)']]],
+  ['🧓','Opa Hendrik','suka ngobrol','Halo, Nak. Saya sebenarnya nggak ada masalah. Cuma lagi sepi aja di rumah…',
+    'Nggak apa-apa, Opa. Saya dengerin sebentar ya. Opa lagi ngapain hari ini?',[['Maaf Opa, ini khusus pengaduan.','"Oh… ya sudah, Nak." 🥲'],['Langsung tutup telepon.','*tut tut tut* 💔']]],
+  ['👦','Mas Bayu','panik','Mbak, ada yang SMS minta kode OTP saya, katanya dari bank. Saya kasih ya?',
+    'Jangan, Mas! Kode OTP nggak boleh dikasih ke siapa pun, termasuk yang ngaku dari bank.',[['Boleh, Mas, asal sopan mintanya.','"Hah, serius?" 😨'],['Terserah Mas aja.','"Kok gitu jawabnya…" 😕']]],
+  ['👩‍🦱','Kak Sari','penasaran','Saldo saya kok berkurang terus ya, Mbak?',
+    'Yuk Kak, kita cek riwayat transaksinya bareng-bareng biar jelas.',[['Itu namanya hidup, Kak.','"Wkwk iya sih… tapi tolong dong 😭"'],['Mungkin dimakan tuyul.','"MBAK." 😤']]],
+  ['👨‍💼','Pak Yosef','sibuk','Aplikasi saya error terus, nggak bisa login.',
+    'Coba update aplikasinya dulu ya, Pak, lalu login ulang. Kalau masih error, saya bantu cek.',[['HP-nya dibanting aja, Pak.','"Mahal, Mbak!" 😠'],['Coba lagi tahun depan.','"Lama amat…" 😤']]],
+  ['👵','Oma Ruth','lembut','Nak, maaf mengganggu. Mau tanya cara transfer ke cucu saya…',
+    'Nggak ganggu sama sekali, Oma. Saya pandu pelan-pelan, satu langkah satu langkah ya.',[['Minta cucunya aja yang ngerjain, Oma.','"Cucunya jauh, Nak…" 🥺'],['Gampang kok, Oma, cari di internet.','"Oma nggak ngerti internet…" 😢']]],
+  ['🧑','Bang Ucok','orang Batak','Horas, Ito! Kartu debit saya mau ganti yang baru, bisa?',
+    'Horas, Bang! Bisa. Saya jelaskan syarat dan caranya ya.',[['Bisa, tapi Abang nyanyi dulu.','"Wkwk, nanti di lapo aja!" 😂 (nggak nolong)'],['Nggak bisa, Bang.','"Lho kok nggak bisa?!" 😤']]],
+  ['👩‍🎓','Dek Mega','mahasiswa','Kak, saya mau buka rekening pertama. Bingung mulai dari mana…',
+    'Selamat ya, Dek! Saya jelaskan dokumen yang perlu dibawa dan langkah-langkahnya.',[['Nanti aja kalau udah kerja.','"Yah…" 😞'],['Buka aja sendiri, Dek.','"Bingung, Kak…" 😕']]],
+  ['👨‍🔧','Pak Tono','marah-marah','MBAK! Dari tadi saya nunggu lama banget! Nggak becus!',
+    'Mohon maaf banget sudah menunggu lama, Pak. Sekarang saya bantu sampai beres ya.',[['Bapak juga jangan marah-marah dong.','"APA?!" 🤬'],['Ya udah, Pak, telepon lagi besok.','"MBAAAK!" 😡']]]
+];
+const LAST=['🏮','Penelepon misterius','nomor tidak dikenal','Halo… nggak ada masalah kok. Cuma mau bilang: kamu hebat hari ini. Jangan lupa makan dan istirahat ya.',
+  'Hah… siapa ini? Makasih ya 🥹',[['Makasih! Kamu juga ya 🤍','"Sama-sama. Selamat tidur nanti." 🌙'],['*senyum-senyum sendiri*','"Hehe. Udah ya, aku tutup." 🏮']]];
+
+let order=[],i=0,score=0,combo=0,timer=null,left=1,answered=false;
+const TIME=12;
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;}
+function start(){order=shuffle(CALLS.slice()).slice(0,9).concat([LAST]);i=0;score=0;combo=0;
+  $('#start').hidden=true;$('#result').hidden=true;$('#call').hidden=false;next();}
+function next(){
+  if(i>=order.length)return finish();
+  const c=order[i];answered=false;$('#num').textContent=i+1;$('#score').textContent=score;$('#combo').textContent=combo;
+  $('#av').textContent=c[0];$('#name').textContent=c[1];$('#tag').textContent=c[2];$('#q').textContent='"'+c[3]+'"';$('#react').textContent='';
+  const special=c===LAST;
+  const opts=shuffle([{t:c[4],good:true}].concat(c[5].map(([t,r])=>({t,good:special,r}))));
+  $('#opts').innerHTML='';opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o.t;b.onclick=()=>pick(o,b);$('#opts').append(b);});
+  $('#av').classList.add('ring');sfx.ring();setTimeout(()=>$('#av').classList.remove('ring'),900);
+  left=1;$('#bar').style.transform='scaleX(1)';clearInterval(timer);
+  if(!special){const t0=performance.now();timer=setInterval(()=>{left=Math.max(0,1-(performance.now()-t0)/(TIME*1000));$('#bar').style.transform=`scaleX(${left})`;if(left<=0)timeout();},100);}
+}
+function lock(){[...$('#opts').children].forEach(b=>b.disabled=true);clearInterval(timer);}
+function pick(o,b){
+  if(answered)return;answered=true;lock();
+  if(o.good){combo++;const pts=order[i]===LAST?50:Math.round(60+40*left)+combo*5;score+=pts;b.classList.add('good');sfx.good();
+    $('#react').textContent=order[i]===LAST?(o.r||'"Selamat tidur nanti ya." 🌙'):['"Makasih banyak, Mbak!" 😊','"Wah, cepat banget beresnya!" 🙏','"Suaranya sabar banget, makasih ya." 🥰'][Math.floor(Math.random()*3)]+`  +${pts}`;}
+  else{combo=0;score=Math.max(0,score-20);b.classList.add('bad');sfx.bad();$('#react').textContent=o.r+'  −20';
+    [...$('#opts').children].forEach(x=>{if(x.textContent===order[i][4])x.classList.add('good');});}
+  $('#score').textContent=score;$('#combo').textContent=combo;
+  setTimeout(()=>{i++;next();},1700);
+}
+function timeout(){if(answered)return;answered=true;lock();combo=0;score=Math.max(0,score-15);sfx.bad();
+  $('#react').textContent='*tut tut tut* Peneleponnya keburu nutup 😵  −15';$('#score').textContent=score;setTimeout(()=>{i++;next();},1500);}
+function finish(){$('#call').hidden=true;$('#result').hidden=false;sfx.end();
+  $('#final').textContent=score;const best=Math.max(score,store.get('antre_best',0));store.set('antre_best',best);
+  const [rank,txt]=score>=850?['CS Teladan Sejagat 🏆','Semua penelepon pulang dengan senyum. Pantes suaramu dirindukan.']
+    :score>=600?['CS Andalan ⭐','Hampir semua beres. Sisanya? Besok juga beres.']
+    :score>=350?['CS Lagi Belajar 🌱','Pelan-pelan aja. Sabarmu tetap nomor satu.']
+    :['CS Butuh Kopi ☕','Hari berat, ya? Istirahat dulu, besok coba lagi.'];
+  $('#rank').textContent=rank;$('#rankText').textContent=txt+` (rekor: ${best})`;}
+$('#go').onclick=start;$('#again').onclick=start;
+
+/* kirim pesan */
+if(!WORKER_URL)$('#gameMsg').hidden=true;
+$('#msgSend').onclick=async()=>{const t=$('#msgText'),s=$('#msgSt'),b=$('#msgSend'),v=t.value.trim();if(!v){s.textContent='Tulis sesuatu dulu ya 🙂';return;}
+  b.disabled=true;s.textContent='lagi dikirim…';const fd=new FormData();fd.append('message',`🎧 Dari Antrean Lentera (skor ${score}):\n\n${v.slice(0,500)}`);
+  try{const r=await fetch(WORKER_URL,{method:'POST',body:fd});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw 0;s.textContent='Terkirim! Kayaknya ada HP yang baru aja bunyi 🔔';t.value='';}
+  catch(e){s.textContent='Belum kekirim. Pesannya masih di kotak, coba lagi sebentar ya.';}b.disabled=false;};
+})();
+</script>
+</body>
+</html>

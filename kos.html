@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kos-kosan Dunia</title>
+<meta name="description" content="Gedung kos yang tiap kamarnya satu tempat di dunia.">
+<meta name="theme-color" content="#14183a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#fff7ea;--muted:#cfc6e6;--gold:#f2c14e;--pink:#ff9fb4}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0}
+  body{background:#16204a;background:linear-gradient(180deg,#0d1434 0%,#1c2a5a 60%,#2e3f6e 100%);background-attachment:fixed;color:var(--ink);
+       font:16px/1.5 Nunito,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+  header{display:flex;justify-content:space-between;align-items:center}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 0}
+  h1{font-family:"Pixelify Sans";font-size:34px;line-height:1.1;margin:10px 0 2px;text-align:center}
+  .sub{text-align:center;color:var(--muted);font-size:14px;margin:0 0 14px}
+  .legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:12px}
+  .legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0;background:var(--c)}
+
+  /* gedung = ilustrasi + area tap */
+  .tower{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .tower img{display:block;width:100%;height:auto}
+  #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .hot{position:absolute;border:0;padding:0;background:transparent;cursor:pointer;border-radius:4px;transition:background .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+  .hot:hover,.hot:focus-visible{background:rgba(255,247,234,.12);box-shadow:inset 0 0 0 2px rgba(242,193,78,.85);outline:none}
+  .hot.dream:after{content:"";position:absolute;inset:0;background:rgba(30,24,70,.22);border-radius:4px;transition:opacity .3s}
+  .hot.dream:hover:after{opacity:0}
+  .badge{position:absolute;left:4%;top:6%;font-family:"Pixelify Sans";font-size:clamp(9px,2.3vw,12px);line-height:1;padding:3px 6px;border-radius:3px;
+         background:rgba(255,247,234,.92);color:#3a2433;pointer-events:none}
+  .hot.dream .badge{background:rgba(255,159,180,.95)}
+  .hot.empty .badge{background:rgba(207,198,230,.95)}
+  .hot.here .badge{background:var(--gold)}
+  .here-dot{position:absolute;right:6%;top:8%;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(242,193,78,.7);animation:ping 1.8s infinite;pointer-events:none}
+  @keyframes ping{70%{box-shadow:0 0 0 10px rgba(242,193,78,0)}}
+  .hint{text-align:center;color:var(--muted);font-size:13px;margin:12px 0 0}
+
+  /* kamar dibuka */
+  .over{position:fixed;inset:0;z-index:50;background:rgba(6,6,24,.72);display:none;align-items:center;justify-content:center;padding:16px;
+        backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .over.show{display:flex}
+  .card{background:#fff7ea;color:#2b2233;border-radius:14px;max-width:440px;width:100%;max-height:90svh;overflow:auto;position:relative;
+        box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .3s cubic-bezier(.2,1.3,.4,1)}
+  @keyframes pop{from{transform:scale(.92);opacity:0}}
+  .zoom{width:100%;background-repeat:no-repeat;border-radius:14px 14px 0 0;animation:kenburns 9s ease-in-out infinite alternate}
+  @keyframes kenburns{to{filter:brightness(1.06) saturate(1.08)}}
+  .cbody{padding:16px 18px 18px}
+  .clabel{font-family:"Pixelify Sans";font-size:12px;letter-spacing:2px;color:#a8323a}
+  .card h2{font-family:"Pixelify Sans";font-size:26px;margin:2px 0 8px;line-height:1.15}
+  .card p{margin:0 0 12px}
+  .x{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:18px;cursor:pointer;color:#2b2233}
+  .nav{display:flex;justify-content:space-between;gap:8px;margin:2px 0 12px}
+  .nav button{font:inherit;font-size:13px;border:1px solid #d8c9b4;background:#fffdf7;border-radius:20px;padding:5px 12px;cursor:pointer;color:#5a4a5a}
+  .msg{border-top:1px dashed #d8c9b4;padding-top:12px}
+  .msg b{font-family:"Pixelify Sans";font-weight:600}
+  .msg textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;border-radius:8px;border:1px solid #d8c9b4;background:#fffdf7;color:#2b2233;resize:vertical}
+  .btn{font-family:"Pixelify Sans";font-size:15px;border:0;cursor:pointer;color:#2a1b3d;background:var(--gold);padding:9px 16px;border-radius:4px;box-shadow:0 4px 0 #b9862a;margin-top:10px}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b9862a}
+  .mst{min-height:1.3em;margin-top:8px;font-weight:700;font-size:14px;color:#1f7a3f}
+  .small{font-size:12px;color:#7a6a7a;margin-top:6px}
+  @media (prefers-reduced-motion:reduce){.card,.zoom,.here-dot{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="back" href="./">← balik ke cerita</a></header>
+  <h1>Kos-kosan Dunia</h1>
+  <p class="sub">Tiap kamar satu tempat. Tap kamarnya buat masuk.</p>
+  <div class="legend"><span style="--c:#f2c14e">kamu di sini</span><span style="--c:#fff7ea">pernah dihuni</span><span style="--c:#ff9fb4">masih mimpi</span><span style="--c:#cfc6e6">disewakan</span></div>
+
+  <div class="tower" id="tower">
+    <img src="img/kos.jpg" alt="Ilustrasi gedung kos tujuh lantai yang dibelah, tiap kamar bertema satu tempat: dari kamar pink dan Danau Toba di lantai dasar sampai Mesir dan kamar kosong di lantai paling atas" width="1080" height="1920">
+    <canvas id="fx" width="270" height="480"></canvas>
+  </div>
+  <p class="hint">lantai dasar: rumah · lantai 2–5: udah dikunjungi · lantai 6–7: masih mimpi</p>
+</div>
+
+<div class="over" id="over" role="dialog" aria-modal="true" aria-labelledby="rtitle">
+  <div class="card">
+    <button class="x" id="close" aria-label="tutup">✕</button>
+    <div class="zoom" id="zoom" role="img"></div>
+    <div class="cbody">
+      <div class="clabel" id="rlabel"></div>
+      <h2 id="rtitle"></h2>
+      <p id="rtext"></p>
+      <div class="nav"><button id="down">↓ turun</button><button id="up">naik ↑</button></div>
+      <div class="msg" id="msgbox">
+        <b id="mprompt"></b>
+        <textarea id="mtext" maxlength="500" rows="2" placeholder="tulis di sini…"></textarea>
+        <button class="btn" id="msend">kirim 🏮</button>
+        <div class="mst" id="mst"></div>
+        <div class="small">(pesanmu langsung masuk ke notifikasi HP si pembawa lentera 🔔)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const $=s=>document.querySelector(s);
+const WORKER_URL="https://kotak-pos-lentera.horosphoibos.workers.dev/";
+
+/* posisi kamar di ilustrasi, dalam persen gambar: [kiri, atas, kanan, bawah] */
+const COLX=[[11.3,49.7],[50.5,88.7]];
+const ROWY=[[16.2,27.0],[27.6,38.4],[39.1,50.0],[50.5,61.5],[62.1,73.0],[73.6,84.5],[85.2,96.5]]; // lantai 7 → dasar
+const LAYOUT=[['kosong','mesir'],['salju','fiji'],['vietnam','thailand'],['malaysia','singapura'],['prambanan','sangiang'],['sebesi','bali'],['kamar','bage']];
+
+const R={
+  kamar:{no:'G01',title:'Kamar Pink',state:'home',text:'Kamar paling penting di gedung ini. Dinding pink, lemari putih, dan dua koper yang nunggu di atas lemari. Semua perjalanan di gedung ini dimulai dari sini.',ask:'Lagi ngapain di kamar sekarang?'},
+  bage:{no:'G02',title:'Bage, Simalungun',state:'home',text:'Fondasi gedungnya. Kampung di pinggir Danau Toba, dengan bukit hijau dan gereja kecil. Mau setinggi apa pun gedungnya, yang nahan tetap ini.',ask:'Apa yang paling dikangenin dari Bage?'},
+  sebesi:{no:'201',title:'Sebesi & Krakatau',state:'done',text:'Langganan bumi premium, katanya. Kamar dengan pemandangan gunung yang masih suka ngebul. Penghuninya pulang dengan kulit gosong dan hati penuh.',ask:'Kalau balik ke sana, mau ngapain?'},
+  bali:{no:'202',title:'Bali',state:'done',text:'Kamar yang pertama kali disewa, sendirian. Nyali segede ini nggak semua orang punya. Lampunya nggak pernah dimatikan, buat ngingetin kalau kamu berani.',ask:'Momen paling berkesan di Bali?'},
+  prambanan:{no:'301',title:'Prambanan',state:'done',text:'Kamar hasil outing kantor. Candi-candinya tinggi runcing, dan fotonya pasti banyak, kan?',ask:'Outing kantor paling seru itu kayak gimana?'},
+  sangiang:{no:'302',title:'Pulau Sangiang',state:'done',text:'Wonderful Sangiang. Air biru, tebing, dan angin laut yang bikin lupa ada antrean di kantor.',ask:'Cerita dong soal Sangiang.'},
+  malaysia:{no:'401',title:'Malaysia',state:'done',text:'Tetangga yang wajib dikunjungi. Menara kembar menjulang di jendela, dan penghuninya pura-pura nggak capek jalan seharian.',ask:'Makanan apa yang paling enak di sana?'},
+  singapura:{no:'402',title:'Singapura',state:'done',text:'Rapi, bersih, transportasinya bagus banget. Tapi kalau ditanya mau ke sana lagi? ENGGA. Kamar ini dipertahankan cuma buat jadi bahan cerita.',ask:'Jujur, kenapa ENGGA? 😂'},
+  vietnam:{no:'501',title:'Vietnam',state:'done',text:'Xin chào. Lampion warna-warni di pinggir sungai, kopi yang kental, dan kenangan yang masih nyala sampai sekarang.',ask:'Kopi Vietnam enak nggak? ☕'},
+  thailand:{no:'502',title:'Thailand',state:'done',text:'Sawasdee ka. Atap kuil merah-emas, jalanan ramai, dan jajanan yang bikin dompet tipis tapi perut bahagia.',ask:'Jajanan Thailand favorit?'},
+  salju:{no:'601',title:'Negeri Salju',state:'dream',text:'Kabin kayu dengan perapian dan jendela berembun. Di luar, salju pertama yang pernah kamu lihat. Napasnya keluar jadi asap, kamu ketawa sendiri.',ask:'Negeri salju mana yang paling pengen didatangi?'},
+  fiji:{no:'602',title:'Fiji',state:'dream',text:'Kamar impian di musim gugur yang tetap hangat. Daun palemnya nggak ikut gugur. Kamarnya udah dipesan, tinggal tunggu tiketnya. Bula!',ask:'Di Fiji nanti mau ngapain dulu?'},
+  kosong:{no:'701',title:'Disewakan',state:'empty',text:'Kamar ini sengaja dikosongin, kardusnya masih numpuk. Disewakan untuk mimpi berikutnya, yang belum kamu tulis.',ask:'Mau ditempati tujuan apa? Tulis aja.'},
+  mesir:{no:'702',title:'Mesir',state:'dream',text:'Kamar di lantai paling tinggi, biar keliatan piramidanya. Umurnya sekitar 4.500 tahun, jadi masalah kantor minggu lalu kerasa kecil banget.',ask:'Kalau ketemu piramida, mau foto gaya apa?'}
+};
+const ORDER=[];LAYOUT.slice().reverse().forEach(r=>r.forEach(k=>ORDER.push(k))); // dari bawah ke atas
+const RECT={};LAYOUT.forEach((row,ri)=>row.forEach((k,ci)=>{RECT[k]=[COLX[ci][0],ROWY[ri][0],COLX[ci][1],ROWY[ri][1]];}));
+
+/* area tap di atas ilustrasi */
+const tower=$('#tower');
+Object.entries(RECT).forEach(([k,[x1,y1,x2,y2]])=>{
+  const r=R[k],b=document.createElement('button');
+  b.className='hot '+(r.state==='dream'?'dream':r.state==='empty'?'empty':'')+(k==='kamar'?' here':'');
+  b.style.cssText=`left:${x1}%;top:${y1}%;width:${x2-x1}%;height:${y2-y1}%`;
+  b.setAttribute('aria-label',`kamar ${r.no}: ${r.title}`);
+  b.innerHTML=`<span class="badge">${r.no}</span>`+(k==='kamar'?'<span class="here-dot"></span>':'');
+  b.onclick=()=>open(k);tower.appendChild(b);
+});
+
+/* efek kecil di atas gambar: bintang berkedip, cahaya bulan & lentera */
+const fx=$('#fx'),c=fx.getContext('2d'),W=270,H=480;
+const stars=Array.from({length:40},()=>{const side=Math.random()<.5;return[side?Math.random()*W*.1:W*.9+Math.random()*W*.1,Math.random()*H*.95,Math.random()*6];})
+  .concat(Array.from({length:14},()=>[Math.random()*W,Math.random()*H*.08,Math.random()*6]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function glow(x,y,r,a,col){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+function draw(ms){const t=ms/1000;c.clearRect(0,0,W,H);
+  stars.forEach(([x,y,p])=>{const a=Math.max(0,Math.sin(t*1.6+p*3));if(a>.2){c.fillStyle=`rgba(255,247,215,${a*.9})`;c.fillRect(x,y,1.2,1.2);}});
+  glow(W*.642,H*.068,22,.18+.06*Math.sin(t*1.2),'255,245,200');      // bulan
+  glow(W*.301,H*.111,9,.28+.14*Math.sin(t*3.1),'255,200,110');       // lentera atap
+  glow(W*.318,H*.215,8,.12+.06*Math.sin(t*2.3),'255,220,150');        // lampu kamar kosong
+  if(!reduce)requestAnimationFrame(draw);}
+requestAnimationFrame(draw);
+
+/* buka kamar: potongan ilustrasi diperbesar */
+let cur=null;
+function open(k){
+  cur=k;const r=R[k],[x1,y1,x2,y2]=RECT[k],w=x2-x1,h=y2-y1,z=$('#zoom');
+  z.style.backgroundImage='url(img/kos.jpg)';
+  z.style.backgroundSize=`${100/w*100}% auto`;
+  z.style.backgroundPosition=`${x1/(100-w)*100}% ${y1/(100-h)*100}%`;
+  z.style.aspectRatio=`${w*1080} / ${h*1920}`;
+  z.setAttribute('aria-label',r.title);
+  $('#rlabel').textContent=`KAMAR ${r.no} · ${r.state==='home'?'RUMAH':r.state==='done'?'PERNAH DIHUNI':r.state==='dream'?'SUDAH DIPESAN (MIMPI)':'DISEWAKAN'}`;
+  $('#rtitle').textContent=r.title;$('#rtext').textContent=r.text;$('#mprompt').textContent=r.ask;$('#mtext').value='';$('#mst').textContent='';
+  const i=ORDER.indexOf(k);$('#down').disabled=i===0;$('#up').disabled=i===ORDER.length-1;
+  $('#over').classList.add('show');
+}
+const close=()=>{$('#over').classList.remove('show');cur=null;};
+$('#close').onclick=close;$('#over').addEventListener('click',e=>{if(e.target.id==='over')close();});
+addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+$('#up').onclick=()=>{const i=ORDER.indexOf(cur);if(i<ORDER.length-1)open(ORDER[i+1]);};
+$('#down').onclick=()=>{const i=ORDER.indexOf(cur);if(i>0)open(ORDER[i-1]);};
+
+/* kirim pesan dari kamar */
+if(!WORKER_URL)$('#msgbox').hidden=true;
+$('#msend').onclick=async()=>{
+  const v=$('#mtext').value.trim(),btn=$('#msend'),s=$('#mst');if(!v){s.textContent='Tulis sesuatu dulu ya 🙂';return;}
+  btn.disabled=true;s.textContent='lagi dikirim…';
+  const r=R[cur]||{title:'?',no:'?'};
+  const fd=new FormData();fd.append('message',`🏢 Dari Kos-kosan Dunia, kamar ${r.no} (${r.title}):\n\n${v.slice(0,500)}`);
+  try{const res=await fetch(WORKER_URL,{method:'POST',body:fd});const j=await res.json().catch(()=>({}));if(!res.ok||!j.ok)throw 0;
+    s.textContent='Terkirim! Kayaknya ada HP yang baru aja bunyi 🔔';$('#mtext').value='';}
+  catch(e){s.textContent='Belum kekirim. Pesannya masih di kotak, coba lagi sebentar ya.';}
+  btn.disabled=false;};
+})();
+</script>
+</body>
+</html>

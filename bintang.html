@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tangkap Bintang</title>
+<meta name="description" content="Tangkap bintang jatuh dari jendela kamar pink, lalu bikin satu permohonan.">
+<meta name="theme-color" content="#0f1333">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#fff7ea;--muted:#cfc6e6;--gold:#f2c14e;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14)}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0}
+  body{background:linear-gradient(180deg,#0b0e2a,#2a2458);background-attachment:fixed;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+  header{display:flex;justify-content:space-between;align-items:center}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 0}
+  .sound{background:none;border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+  h1{font-family:"Pixelify Sans";font-size:34px;margin:8px 0 0;text-align:center;line-height:1.1}
+  .sub{text-align:center;color:var(--muted);margin:4px 0 12px;font-size:14px}
+  .hud{display:flex;justify-content:space-between;font-family:"Pixelify Sans";font-size:14px;color:var(--muted);margin-bottom:8px}
+  .hud b{color:var(--ink)}
+  .stage{position:relative;border-radius:12px;overflow:hidden;border:6px solid #7a4a5e;box-shadow:0 14px 30px rgba(0,0,0,.45);touch-action:none}
+  canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:grab}
+  .layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;
+         background:rgba(10,8,30,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+  .layer h2{font-family:"Pixelify Sans";font-size:26px;margin:0 0 6px}
+  .layer p{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .btn{font-family:"Pixelify Sans";font-size:17px;border:0;cursor:pointer;color:#2a1b3d;background:var(--gold);padding:11px 20px;border-radius:4px;box-shadow:0 4px 0 #b9862a}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b9862a}
+  .big{font-family:"Pixelify Sans";font-size:52px;color:var(--gold);line-height:1}
+  .wish{margin-top:22px;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center}
+  .wish h3{font-family:"Pixelify Sans";font-size:20px;margin:0 0 4px}
+  .wish p{color:var(--muted);font-size:14px;margin:0 0 10px}
+  .wish textarea{display:block;width:100%;font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;border-radius:8px;resize:vertical;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink)}
+  .wish textarea::placeholder{color:#a9a1c4}
+  .mst{min-height:1.4em;margin-top:8px;font-weight:700;font-size:14px;color:#fff2c2}
+  .fine{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px}
+  .how{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="back" href="./">← balik ke cerita</a><button class="sound" id="sound">🔈 suara: nyala</button></header>
+  <h1>Tangkap Bintang</h1>
+  <p class="sub">Dari jendela kamar pink. Tangkap bintangnya pakai toples, hindari awan mendung.</p>
+  <div class="hud"><span>⭐ <b id="score">0</b></span><span>⏱ <b id="time">45</b></span><span>🫙 <b id="lives">♥♥♥</b></span></div>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" width="160" height="220"></canvas>
+    <div class="layer" id="startL"><h2>🫙 Siap?</h2><p>Geser toplesnya ke kiri-kanan (pakai jari, mouse, atau tombol panah).<br>⭐ = 1 · 🌠 bintang jatuh = 5 · 💗 = 3 · ☁️ = kena 1 hati</p><button class="btn" id="go">mulai ✨</button></div>
+    <div class="layer" id="endL" hidden><h2 id="endTitle">Toplesnya penuh!</h2><div class="big" id="endScore">0</div><p id="endText"></p><button class="btn" id="again">main lagi ↺</button></div>
+  </div>
+  <p class="how">bintang yang ketangkep jadi modal bikin permohonan di bawah 👇</p>
+
+  <div class="wish" id="wishBox">
+    <h3>🌠 Bikin satu permohonan</h3>
+    <p id="wishLead">Tulis permohonanmu malam ini. Kecil atau besar, semua boleh.</p>
+    <textarea id="wishText" maxlength="500" rows="3" placeholder="aku pengen…"></textarea>
+    <div style="margin-top:10px"><button class="btn" id="wishSend">kirim ke langit 🏮</button></div>
+    <div class="mst" id="wishSt"></div>
+    <p class="fine">(permohonanmu langsung masuk ke notifikasi HP si pembawa lentera 🔔, biar ada yang ikut mendoakan)</p>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const $=s=>document.querySelector(s);
+const WORKER_URL="https://kotak-pos-lentera.horosphoibos.workers.dev/";
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const cv=$('#cv'),c=cv.getContext('2d'),W=160,H=220;
+let ac=null,soundOn=store.get('bintang_sound',true);
+function tone(f,d=.08,type='triangle',v=.06){if(!soundOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02);}catch(e){}}
+const setSound=()=>{$('#sound').textContent=soundOn?'🔈 suara: nyala':'🔇 suara: mati';};$('#sound').onclick=()=>{soundOn=!soundOn;store.set('bintang_sound',soundOn);setSound();};setSound();
+
+function R(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+function disc(cx,cy,r,col){c.fillStyle=col;for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r-y*y));c.fillRect(Math.round(cx-w),Math.round(cy+y),w*2+1,1);}}
+const bg=Array.from({length:50},()=>[Math.random()*W,Math.random()*H*.8,Math.random()*6]);
+
+/* status game */
+let jar=W/2,targetX=W/2,items=[],score=0,lives=3,timeLeft=45,running=false,last=0,spawn=0,caught=0,flash=0,keys={};
+function reset(){items=[];score=0;lives=3;timeLeft=45;caught=0;jar=targetX=W/2;spawn=0;upd();}
+function upd(){$('#score').textContent=score;$('#time').textContent=Math.ceil(timeLeft);$('#lives').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);}
+function add(){const r=Math.random();const type=r<.07?'shoot':r<.15?'heart':r<.32?'cloud':'star';
+  items.push({type,x:8+Math.random()*(W-16),y:-8,vy:(type==='shoot'?55:type==='cloud'?24:30)+Math.random()*18+(45-timeLeft)*.6,vx:type==='shoot'?(Math.random()<.5?-18:18):0,ph:Math.random()*6});}
+
+function drawScene(t){
+  // langit dari jendela
+  for(let y=0;y<H;y++){const k=y/H;c.fillStyle=`rgb(${Math.round(11+30*k)},${Math.round(14+22*k)},${Math.round(42+50*k)})`;c.fillRect(0,y,W,1);}
+  bg.forEach(([x,y,p])=>{if(Math.sin(t*1.5+p)>-.2)R(x,y,1,1,'#fff7d0');});
+  disc(130,22,9,'#fff2c2');R(126,20,2,1,'#5a4a3a');R(132,20,2,1,'#5a4a3a');R(128,25,4,1,'#5a4a3a');
+  // bingkai jendela & ambang
+  R(0,0,W,4,'#c97f9e');R(0,0,4,H,'#c97f9e');R(W-4,0,4,H,'#c97f9e');R(W/2-1,4,2,H-34,'rgba(201,127,158,.35)');
+  R(0,H-30,W,30,'#d58aa8');R(0,H-30,W,3,'#e9a9c1');for(let x=4;x<W;x+=10)R(x,H-22,1,1,'#e3a2bd');
+  // gorden mustard
+  R(0,4,10,H-34,'#d9a441');R(4,4,1,H-34,'#b98a30');R(W-10,4,10,H-34,'#d9a441');R(W-5,4,1,H-34,'#b98a30');
+}
+function drawItem(o,t){
+  if(o.type==='star'){R(o.x-1,o.y-3,3,7,'#ffe27a');R(o.x-3,o.y-1,7,3,'#ffe27a');R(o.x,o.y,1,1,'#fff');}
+  else if(o.type==='shoot'){for(let k=0;k<7;k++){c.globalAlpha=1-k/7;R(o.x-o.vx/18*k*2,o.y-k*3,2,2,'#fff');}c.globalAlpha=1;R(o.x-2,o.y-2,5,5,'#fff6b0');}
+  else if(o.type==='heart'){const x=o.x-3,y=o.y-3;['.pp.pp.','ppppppp','.ppppp.','..ppp..','...p...'].forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='p')R(x+i,y+j,1,1,'#ff7a9c');}));}
+  else{c.globalAlpha=.95;R(o.x-8,o.y-2,16,5,'#8a8fb0');R(o.x-5,o.y-5,10,4,'#9da2c2');R(o.x-6,o.y+3,12,1,'#6a6f90');c.globalAlpha=1;}
+}
+function drawJar(){const x=jar,y=H-44;
+  R(x-11,y,22,16,'rgba(200,235,255,.35)');R(x-11,y,1,16,'#cfe8ff');R(x+10,y,1,16,'#cfe8ff');R(x-11,y+15,22,1,'#cfe8ff');
+  R(x-12,y-3,24,3,'#c9a46a');R(x-9,y-5,18,2,'#a8844f');
+  const n=Math.min(caught,60);for(let k=0;k<n;k++){const px=x-9+(k*7)%18,py=y+13-Math.floor(k/6)*1.5;R(px,py,1,1,k%3?'#ffe27a':'#fff');}
+  if(flash>0){c.globalAlpha=flash;R(x-14,y-6,28,24,'#fff6b0');c.globalAlpha=1;}}
+function loop(ms){const t=ms/1000,dt=Math.min(.05,last?t-last:0);last=t;
+  if(running){
+    timeLeft-=dt;if(timeLeft<=0||lives<=0){end();}
+    if(keys.ArrowLeft)targetX-=120*dt;if(keys.ArrowRight)targetX+=120*dt;targetX=Math.max(12,Math.min(W-12,targetX));
+    jar+=(targetX-jar)*Math.min(1,dt*14);
+    spawn-=dt;if(spawn<=0){add();spawn=Math.max(.28,.75-(45-timeLeft)*.01);}
+    items.forEach(o=>{o.y+=o.vy*dt;o.x+=o.vx*dt;if(o.x<6||o.x>W-6)o.vx*=-1;});
+    items=items.filter(o=>{
+      if(o.y>H-46&&o.y<H-28&&Math.abs(o.x-jar)<13){
+        if(o.type==='cloud'){lives--;tone(180,.2,'square',.05);if(navigator.vibrate)navigator.vibrate(60);}
+        else{const pts=o.type==='shoot'?5:o.type==='heart'?3:1;score+=pts;caught+=pts;flash=.5;tone(o.type==='shoot'?1175:o.type==='heart'?880:660+Math.random()*200,.08);}
+        upd();return false;}
+      return o.y<H;});
+    flash=Math.max(0,flash-dt*2);upd();
+  }
+  drawScene(t);items.forEach(o=>drawItem(o,t));drawJar();
+  requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+
+/* kontrol: geser jari/mouse di area game, atau tombol panah */
+function point(e){const r=cv.getBoundingClientRect();targetX=(e.clientX-r.left)/r.width*W;}
+$('#stage').addEventListener('pointerdown',e=>{if(!running)return;point(e);$('#stage').setPointerCapture(e.pointerId);});
+$('#stage').addEventListener('pointermove',e=>{if(running)point(e);});   // jari: ikut geser; mouse: ikut kursor
+addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){keys[e.key]=true;e.preventDefault();}});
+addEventListener('keyup',e=>{keys[e.key]=false;});
+
+function begin(){reset();running=true;$('#startL').hidden=true;$('#endL').hidden=true;tone(660,.1);}
+function end(){running=false;items=[];const best=Math.max(score,store.get('bintang_best',0));store.set('bintang_best',best);
+  $('#endScore').textContent=score;$('#endTitle').textContent=lives<=0?'Awannya kebanyakan ☁️':'Toplesnya penuh bintang! ✨';
+  $('#endText').textContent=(score>=60?'Segini banyak, permohonan apa pun pasti kebagian.':score>=30?'Cukup buat satu permohonan yang besar.':'Satu bintang aja udah cukup buat satu permohonan.')+` (rekor: ${best})`;
+  $('#wishLead').textContent=`Kamu nangkep ${score} bintang. Pakai buat satu permohonan malam ini:`;
+  $('#endL').hidden=false;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.2),i*120));}
+$('#go').onclick=begin;$('#again').onclick=begin;
+
+/* kirim permohonan */
+if(!WORKER_URL)$('#wishBox').hidden=true;
+$('#wishSend').onclick=async()=>{const t=$('#wishText'),s=$('#wishSt'),b=$('#wishSend'),v=t.value.trim();if(!v){s.textContent='Tulis permohonannya dulu ya 🙂';return;}
+  b.disabled=true;s.textContent='lagi diterbangin ke langit…';const fd=new FormData();fd.append('message',`🌠 Permohonan dari Tangkap Bintang (${score} bintang):\n\n${v.slice(0,500)}`);
+  try{const r=await fetch(WORKER_URL,{method:'POST',body:fd});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw 0;s.textContent='Terkirim! Sekarang ada yang ikut mendoakan 🌙';t.value='';}
+  catch(e){s.textContent='Belum kekirim. Permohonannya masih di kotak, coba lagi sebentar ya.';}b.disabled=false;};
+})();
+</script>
+</body>
+</html>

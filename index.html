@@ -210,6 +210,32 @@
   #music{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;font-family:"Pixelify Sans";font-size:15px;border:0;cursor:pointer;
          padding:10px 14px;border-radius:30px;background:rgba(255,247,234,.95);color:#2a1b3d;box-shadow:0 6px 18px rgba(0,0,0,.3)}
   #music.on{background:var(--gold)}
+  #dmFab{position:fixed;right:16px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:10;width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;
+         font-size:22px;line-height:46px;padding:0;background:rgba(255,247,234,.95);box-shadow:0 6px 18px rgba(0,0,0,.3);transition:transform .15s}
+  #dmFab:active{transform:scale(.9)}
+  #gameFab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:12;height:44px;padding:0 14px;border-radius:30px;border:0;cursor:pointer;
+           font-family:"Pixelify Sans";font-size:15px;color:#2a1b3d;background:rgba(255,247,234,.95);box-shadow:0 6px 18px rgba(0,0,0,.3);
+           opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .35s,transform .35s}
+  #gameFab.show{opacity:1;transform:none;pointer-events:auto}
+  #kosFab{position:fixed;left:16px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:12;height:44px;padding:0 14px;border-radius:30px;display:flex;align-items:center;
+          text-decoration:none;font-family:"Pixelify Sans";font-size:15px;color:#2a1b3d;background:rgba(255,247,234,.95);box-shadow:0 6px 18px rgba(0,0,0,.3);
+          opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .35s .05s,transform .35s .05s}
+  #kosFab.show{opacity:1;transform:none;pointer-events:auto}
+  body.menu-open #kosFab{opacity:0;pointer-events:none}
+  #gameMenu{position:fixed;left:16px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:12;width:min(300px,calc(100vw - 32px));
+            background:#fff7ea;color:#2a1b3d;border-radius:16px;padding:10px;box-shadow:0 14px 34px rgba(0,0,0,.45);
+            transform-origin:bottom left;animation:menuIn .22s ease}
+  @keyframes menuIn{from{opacity:0;transform:scale(.9) translateY(8px)}}
+  #gameMenu .mh{font-family:"Pixelify Sans";font-size:13px;letter-spacing:1px;color:#8a6a72;padding:4px 8px 8px}
+  .gitem{display:flex;gap:12px;align-items:center;padding:10px;border-radius:10px;text-decoration:none;color:inherit}
+  a.gitem:hover,a.gitem:focus-visible{background:rgba(42,27,61,.07)}
+  .gitem .gi{font-size:28px;width:40px;text-align:center;flex:none}
+  .gitem b{display:block;font-family:"Pixelify Sans";font-size:16px}
+  .gitem small{display:block;font-size:12.5px;color:#6a5a6a;line-height:1.35}
+  .gitem.soon{opacity:.5}
+  .gitem.soon b:after{content:" · segera";font-size:11px;color:#a8323a}
+  #dmBox.glow{animation:dmglow 1.8s ease}
+  @keyframes dmglow{0%,100%{box-shadow:none}25%,60%{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba(242,193,78,.55)}}
   #music .eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px;margin-left:6px;vertical-align:middle}
   #music .eq i{width:3px;background:#2a1b3d;height:3px}
   #music.on .eq i{animation:eq .9s ease-in-out infinite}
@@ -601,6 +627,15 @@
   </footer>
 </main>
 
+<button id="gameFab" aria-expanded="false" aria-controls="gameMenu">🎮 main</button>
+<div id="gameMenu" hidden>
+  <div class="mh">MAU MAIN APA?</div>
+  <a class="gitem" href="koper.html"><span class="gi">🧳</span><span><b>Koper Impian</b><small>isi koper sampai muat, kumpulin cap paspor sampai pulang ke Bage</small></span></a>
+  <a class="gitem" href="antrean.html"><span class="gi">🎧</span><span><b>Antrean Lentera</b><small>angkat telepon, beresin masalah penelepon sebelum sabarnya habis</small></span></a>
+  <a class="gitem" href="bintang.html"><span class="gi">🌠</span><span><b>Tangkap Bintang</b><small>tangkap bintang jatuh dari jendela kamar pink, lalu bikin permohonan</small></span></a>
+</div>
+<a id="kosFab" href="kos.html">🏢 kos-kosan dunia</a>
+<button id="dmFab" aria-label="kirim pesan ke si pembawa lentera" title="kirim pesan ke si pembawa lentera">💌</button>
 <button id="music" aria-pressed="false">♪ musik<span class="eq"><i></i><i></i><i></i></span></button>
 <div id="toast"></div>
 
@@ -1881,6 +1916,24 @@ function setMusic(on){
   $('#startMusic').textContent=on?'♪ musik nyala. sekarang scroll ↓':'♪ nyalakan musik dulu';
 }
 $('#music').onclick=()=>setMusic(!playing);
+// tombol mengambang 🎮 (kiri bawah): baru muncul setelah sampai Bab 1, tap = menu game
+(() => {
+  const fab=$('#gameFab'),menu=$('#gameMenu'),bab1=document.querySelector('.chapter');
+  const kos=$('#kosFab');
+  const onScroll=()=>{const show=bab1.getBoundingClientRect().top<innerHeight*0.75;fab.classList.toggle('show',show);kos.classList.toggle('show',show);if(!show)close();};
+  const close=()=>{menu.hidden=true;fab.setAttribute('aria-expanded','false');document.body.classList.remove('menu-open');};
+  fab.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;fab.setAttribute('aria-expanded',String(!menu.hidden));document.body.classList.toggle('menu-open',!menu.hidden);};
+  document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))close();});
+  addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+})();
+// tombol mengambang 💌 → langsung ke kotak "Mau ngomong langsung?"
+$('#dmFab').onclick=()=>{
+  const box=$('#dmBox'); if(!box)return;
+  box.classList.add('in'); box.scrollIntoView({behavior:'smooth',block:'center'});
+  box.classList.remove('glow'); void box.offsetWidth; box.classList.add('glow');
+  setTimeout(()=>box.classList.remove('glow'),1900);
+};
 // Safari bisa "menyela" audio saat pindah aplikasi/kunci layar; sentuhan berikutnya menyalakan lagi
 addEventListener('pointerdown',()=>{if(playing&&actx&&actx.state!=='running'){actx.resume();unlockIOS(true);}},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&playing&&actx&&actx.state!=='running')actx.resume();});
@@ -1974,7 +2027,7 @@ document.addEventListener('copy',()=>toast('dicopy buat siapa hayo 👀'));
 // 9b. pesan langsung ke si pembawa lentera
 (() => {
   const box=$('#dmText'),btn=$('#dmSend'),st=$('#dmStatus');
-  if(!WORKER_URL){$('#dmBox').style.display='none';return;}
+  if(!WORKER_URL){$('#dmBox').style.display='none';$('#dmFab').style.display='none';return;}
   const done=["Terkirim! Kayaknya ada HP yang baru aja bunyi 🔔","Sampai. Pesanmu udah di tangan si pembawa lentera 🏮","Udah nyampe. Sekarang dia pasti lagi senyum-senyum baca 🤭"];
   let n=0;
   btn.addEventListener('click',async()=>{
