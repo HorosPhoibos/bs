@@ -273,7 +273,7 @@ const PADS=[[-1.9,-4.3,1.15],[-4.6,-2.0,.7],[1.0,-3.4,.7],[-4.1,.9,.7],[-3.6,-3.
   [5.9,-5.2,1.4],[7.7,-3.8,1.0],[2.9,-.4,.75],[1.4,3.1,.85],[-.3,-6.2,.4],[-3.4,9.7,.4]];
 PADS.forEach(p=>{if(p[3]==null)p[3]=H0(p[0],p[1]);});
 function H(x,z){let h=H0(x,z);for(const p of PADS){const d=Math.hypot(x-p[0],z-p[1]);if(d<p[2]*1.4){const k=1-ss(p[2]*.8,p[2]*1.4,d);h+=(p[3]-h)*k;}}return h;}
-const ISL=[[-14.6,6.6,1.6],[-13.6,-8.6,1.3]];
+const ISL=[[-14.6,6.6,1.6],[-13.6,-8.6,1.3],[15.2,-2.6,1.4],[12.2,-10.6,1.3],[3.0,-15.2,1.3]];
 const nearLake=(x,z,e)=>Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r+(e||0);
 const wetDepth=(x,z)=>(nearLake(x,z,.3)?LAKEY:0)-H(x,z);
 function canGo(x,z){if(Math.hypot(x,z)>RIM-.9)return false;if(H(x,z)>2.6)return false;for(const [a,b,r] of ISL)if(Math.hypot(x-a,z-b)<r+.25)return false;return true;}
@@ -511,6 +511,29 @@ const lh=lighthouse(-.6,9.0);PL.mercusuar={x:-.6,z:9.0,y:H(-.6,9.0)+2.4};
 const dk=dock(-5.2,10.15,-.45,.89);PL.dermaga={x:-6.0,z:11.6,y:.5};
 const boats=[paperBoat(13.2,10.0,.9),paperBoat(14.4,8.8,.7),paperBoat(12.2,11.6,.6)];PL.perahu={x:13.2,z:10.0,y:.4};
 const btl=bottle(-10.0,12.8);PL.botol={x:-10.0,z:12.8,y:.2};
+/* pulau rebahan: hammock di antara dua palem */
+islet(15.2,-2.6,1.3);palm(15.2,-3.35,.78,.04,.45);palm(15.2,-1.85,.78,.04,.45);
+(()=>{const hm=mesh(new THREE.TorusGeometry(.7,.07,6,18,Math.PI),SM(0xf6a9c4),15.2,1.3,-2.6);hm.rotation.set(0,Math.PI/2,Math.PI);hm.scale.set(1,.6,2.2);
+  mesh(new THREE.BoxGeometry(.18,.08,.14),SM(0xffffff),15.2,.95,-3.05);for(let i=0;i<5;i++)mesh(new THREE.IcosahedronGeometry(.09,0),M([0xf7a8c4,0xffffff,0xfde68a][i%3]),15.2+Math.cos(i*1.3)*.9,.5,-2.6+Math.sin(i*1.3)*.9);})();
+PL.rebahan={x:15.2,z:-2.6,y:1.8};
+/* pulau cap paspor: bendera kecil Malaysia, Thailand, Vietnam */
+islet(12.2,-10.6,1.2);
+(()=>{const flag=draw=>{const c=document.createElement('canvas');c.width=96;c.height=60;draw(c.getContext('2d'));return new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide,roughness:.8});};
+  const MY=flag(x=>{for(let i=0;i<14;i++){x.fillStyle=i%2?'#fff':'#cc0001';x.fillRect(0,i*60/14,96,60/14+1);}x.fillStyle='#010066';x.fillRect(0,0,48,34);x.fillStyle='#fc0';x.beginPath();x.arc(20,17,10,0,7);x.fill();x.fillStyle='#010066';x.beginPath();x.arc(24,17,9,0,7);x.fill();x.fillStyle='#fc0';x.fillRect(32,13,8,8);});
+  const TH=flag(x=>{[['#a51931',0,10],['#f4f5f8',10,10],['#2d2a4a',20,20],['#f4f5f8',40,10],['#a51931',50,10]].forEach(([c,y,h])=>{x.fillStyle=c;x.fillRect(0,y,96,h);});});
+  const VN=flag(x=>{x.fillStyle='#da251d';x.fillRect(0,0,96,60);x.fillStyle='#ff0';x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?7:18;x.lineTo(48+Math.cos(a)*r,30+Math.sin(a)*r);}x.fill();});
+  [[MY,-.5],[TH,0],[VN,.5]].forEach(([m,o],i)=>{const px=12.2+o,pz=-10.6+(i===1?-.3:.1);mesh(new THREE.CylinderGeometry(.018,.018,1.0,5),M(0xfaf6f0),px,.95,pz);
+    const f=new THREE.Mesh(new THREE.PlaneGeometry(.38,.24),m);f.position.set(px+.2,1.32,pz);f.castShadow=true;scene.add(f);});
+  const pp=mesh(new THREE.BoxGeometry(.24,.035,.32),M(0x1f5b3a),12.0,.48,-10.0);pp.rotation.y=.4;mesh(new THREE.BoxGeometry(.08,.04,.08),M(0xd9b45a,{metalness:.4,roughness:.4}),12.0,.5,-10.0);
+  const sc=mesh(new THREE.BoxGeometry(.34,.42,.16),SM(0xf7b6c8),12.6,.66,-10.05);sc.rotation.y=-.3;})();
+PL.paspor={x:12.2,z:-10.6,y:1.9};
+/* pulau kue: kue ulang tahun, lilinnya belum nyala */
+islet(3.0,-15.2,1.2);
+(()=>{const x=3.0,z=-15.2;mesh(new THREE.CylinderGeometry(.5,.52,.32,24),SM(0xf7b6c8),x,.62,z);mesh(new THREE.TorusGeometry(.5,.045,6,28),SM(0xffffff),x,.78,z).rotation.x=Math.PI/2;
+  mesh(new THREE.CylinderGeometry(.32,.34,.26,24),SM(0xfffaf6),x,.91,z);mesh(new THREE.TorusGeometry(.32,.04,6,24),SM(0xf39bb8),x,1.04,z).rotation.x=Math.PI/2;
+  for(let i=0;i<8;i++){const a=i/8*6.28;mesh(new THREE.SphereGeometry(.045,8,6),SM(0xe0405e),x+Math.cos(a)*.42,.8,z+Math.sin(a)*.42);}
+  for(let i=0;i<5;i++){const a=i/5*6.28;mesh(new THREE.CylinderGeometry(.018,.018,.2,6),SM([0xffd36b,0x9fd8e0,0xf39bb8,0xc6b2f2,0xa9dc8a][i]),x+Math.cos(a)*.18,1.14,z+Math.sin(a)*.18);}})();
+PL.kue={x:3.0,z:-15.2,y:1.9};
 signpost(-3.4,9.7);
 [[.2,1.4],[2.8,1.6],[-3.0,3.6],[4.1,4.3],[-2.8,7.2],[-1.2,5.6],[4.3,-1.7],[-5.5,-.5],[-.4,-3.2],[7.4,1.0],[-6.3,1.6]].forEach(([x,z])=>lampPost(x,z));
 plight(-1.9,2.2,-2.8,8);
@@ -518,15 +541,16 @@ plight(-1.9,2.2,-2.8,8);
 /* ---------- hutan & tanaman ---------- */
 const busy=[[-1.9,-4.3,1.4],[2.9,-.4,1.3],[1.4,3.1,1.0],[6.1,2.4,1.5],[-7.8,3.2,1.3],[-6.7,-2.9,1.7],[-.6,9.0,1.3],[-4.6,-2.0,1.0],[1.0,-3.4,1.0],[-4.1,.9,1.0],[-3.6,-3.7,.9],
   [-.3,-6.2,.6],[-5.2,10.15,1.0],[7.7,3.8,1.6],[1.6,3.6,1.2],[-3.4,9.7,.6],[1.4,2.35,.8],[.2,2.8,.8],[1.4,5.0,1.1],[1.4,6.4,1.1],[1.5,7.8,1.0],[1.6,9.2,.9]];
+Object.values(PL).forEach(q=>busy.push([q.x,q.z,1.9]));busy.push([1.2,4.2,2.2],[3.5,1.8,1.6],[-1.5,2.5,1.6]);
 const freeAt=(x,z,r)=>!busy.some(([a,b,rr])=>Math.hypot(x-a,z-b)<(rr||1)+(r||0));
 const kinds=[[PAL.oak,.46],[PAL.sakura,.3],[PAL.lilac,.12],[PAL.gugur,.12]];
 const pickPal=()=>{let u=rnd();for(const [p,w] of kinds){if((u-=w)<0)return p;}return PAL.oak;};
-for(let i=0,made=0;i<2500&&made<115;i++){const x=(rnd()*2-1)*12,z=(rnd()*2-1)*12,h=H(x,z),m=mask(x,z);
-  if(m<2.1||h<.3||h>1.85||nearLake(x,z,1.1)||(x>3.4&&z<-2.0))continue;if(!freeAt(x,z,.2))continue;
-  const s=.75+rnd()*.5;oak(x,z,s,pickPal());busy.push([x,z,.55*s+.35]);made++;}
-for(let i=0,made=0;i<2500&&made<38;i++){const x=-1.2+(rnd()*2-1)*5.2,z=-7.6+(rnd()*2-1)*4,h=H(x,z);if(h<1.5||h>3.6||mask(x,z)<1.6||!freeAt(x,z,0))continue;pine(x,z,.75+rnd()*.45,h>2.5);busy.push([x,z,.5]);made++;}
-for(let i=0,made=0;i<2000&&made<70;i++){const x=(rnd()*2-1)*12,z=(rnd()*2-1)*12,h=H(x,z),m=mask(x,z);if(m<1.7||h<.25||h>1.7||nearLake(x,z,.5)||(x>3.4&&z<-2.0)||!freeAt(x,z,-.3))continue;bush(x,z,.7+rnd()*.5,rnd()<.4);made++;}
-for(let i=0,made=0;i<3000&&made<46;i++){const x=(rnd()*2-1)*12.6,z=(rnd()*2-1)*12.6,h=H(x,z),m=mask(x,z);if(!((m>.4&&m<1.6&&h>.02)||(h>2&&h<4.2))||!freeAt(x,z,-.4))continue;rock(x,z,.6+rnd()*.9);made++;}
+for(let i=0,made=0;i<2500&&made<40;i++){const x=(rnd()*2-1)*12,z=(rnd()*2-1)*12,h=H(x,z),m=mask(x,z);
+  if(m<2.1||h<.3||h>1.85||nearLake(x,z,1.1)||(x>3.4&&z<-2.0))continue;if(!freeAt(x,z,.9))continue;
+  const s=.68+rnd()*.35;oak(x,z,s,pickPal());busy.push([x,z,.55*s+.35]);made++;}
+for(let i=0,made=0;i<2500&&made<18;i++){const x=-1.2+(rnd()*2-1)*5.2,z=-7.6+(rnd()*2-1)*4,h=H(x,z);if(h<1.5||h>3.6||mask(x,z)<1.6||!freeAt(x,z,0))continue;pine(x,z,.75+rnd()*.45,h>2.5);busy.push([x,z,.5]);made++;}
+for(let i=0,made=0;i<2000&&made<30;i++){const x=(rnd()*2-1)*12,z=(rnd()*2-1)*12,h=H(x,z),m=mask(x,z);if(m<1.7||h<.25||h>1.7||nearLake(x,z,.5)||(x>3.4&&z<-2.0)||!freeAt(x,z,-.3))continue;bush(x,z,.7+rnd()*.5,rnd()<.4);made++;}
+for(let i=0,made=0;i<3000&&made<28;i++){const x=(rnd()*2-1)*12.6,z=(rnd()*2-1)*12.6,h=H(x,z),m=mask(x,z);if(!((m>.4&&m<1.6&&h>.02)||(h>2&&h<4.2))||!freeAt(x,z,-.4))continue;rock(x,z,.6+rnd()*.9);made++;}
 for(let i=0;i<10;i++){const a=rnd()*6.28,r=LAKE.r+.15+rnd()*.3;rock(LAKE.x+Math.cos(a)*r,LAKE.z+Math.sin(a)*r,.5+rnd()*.5);}
 [[-5.9,6.4],[3.6,8.4],[-9.6,-.5],[9.0,6.8],[-8.8,6.6],[5.6,8.6],[-10.2,-3.4],[11.0,-3.6]].forEach(([x,z])=>{if(mask(x,z)>-.2)palm(x,z,.8+rnd()*.25,.3);});
 (function buildNature(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(NB.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(NB.c,3));
@@ -588,6 +612,7 @@ function buildWords(){
   spriteAt(['diam-diam hangat'],-14.6,6.6,4.4,.6,{y:0});
   spriteAt(['rumah singgah'],6.1,2.6,2.3,.55);
   spriteAt(['Singapura →','🙅‍♀️ nggak lagi-lagi'],-3.4,9.7,1.75,.5);
+  spriteAt(['pulau rebahan'],15.2,-2.6,2.0,.5,{y:.45});spriteAt(['MY · TH · VN ✓'],12.2,-10.6,1.8,.5,{y:.45});spriteAt(['27·03, nanti ya 🎂'],3.0,-15.2,1.55,.5,{y:.45});
   seaWord('Laut Rindu',-13.2,-2.6,.35,1.2);seaWord('Samudra Kamu',8.0,12.6,-.15,1.1);seaWord('Selat Ragu-ragu',-13.0,2.4,1.25,.95);seaWord('Teluk Pulang',4.2,13.6,.05,.85);}
 
 /* ---------- dua orang kecil ---------- */
@@ -711,6 +736,7 @@ function marker(p){const m=new THREE.Mesh(new THREE.RingGeometry(.12,.2,24),new 
 const P=[
   {id:'dermaga',e:'⚓',title:'Dermaga Pulang',cap:'lampunya nyala',text:'Kalau kamu pulang malam-malam, lampu dermaganya udah nyala. Selalu. Nggak usah buru-buru, aku nggak ke mana-mana.',fact:'Dermaga kayu dibangun di atas tiang-tiang yang ditancapkan dalam ke dasar laut. Kokoh karena akarnya dalam.'},
   {id:'bangku',e:'🌸',title:'Bangku di Bawah Pohon Pink',cap:'satu kursi kosong',text:'Bangku ini muat dua orang. Satunya selalu kosong, nunggu kamu capek dan butuh duduk sebentar. Nggak usah ngomong apa-apa. Aku juga jago diam.',fact:'Bunga sakura cuma mekar sekitar satu sampai dua minggu tiap tahun. Makanya orang rela nunggu.'},
+  {id:'rebahan',e:'😴',sea:true,title:'Pulau Rebahan',cap:'jam istirahat',text:'Pulau ini khusus buat habis kerja. Nggak ada antrean, nggak ada nasabah, nggak ada notifikasi. Cuma hammock, angin, dan kamu yang akhirnya boleh rebahan.',fact:'Kata "hamaca" berasal dari bahasa suku Taíno di Karibia, dan dicatat penjelajah Spanyol sejak akhir 1400-an.'},
   {id:'jejak',e:'👣',title:'Dua Pasang Jejak',cap:'nyusul pelan-pelan',text:'Coba lihat jejak di pasir itu. Ada sepasang yang selalu sedikit di belakang. Biar kalau kamu capek, ada yang nyusul.',fact:'Jejak di pasir basah biasanya hilang dalam beberapa gelombang. Yang ini sengaja nggak aku hapus.'},
   {id:'pantai',e:'🌴',title:'Pantai Palem',cap:'bula!',text:'Pantai ini buat kamu yang pengen ke Fiji. Payungnya pink, handuknya udah digelar. Tinggal kamunya.\n\nOh iya, lautnya boleh direnangi. Tap aja airnya.',fact:'"Bula" adalah sapaan hangat dalam bahasa Fiji, kurang lebih artinya "halo" sekaligus "semoga sehat".'},
   {id:'pondok',e:'🧳',title:'Pondok Pink Dua Koper',cap:'rumah singgah',text:'Koper hijau dan biru, masih nunggu di teras. Kalau suatu hari kamu berangkat jauh, aku nggak akan nahan. Aku cuma pengen jadi alasan kecil kenapa kamu pengen pulang.',fact:'Hijau sama biru. Satu buat pergi, satu buat pulang.'},
@@ -718,6 +744,7 @@ const P=[
   {id:'gapura',e:'⛩️',title:'Gapura di Tepi Tebing',cap:'berani',text:'Kamu pernah lewat gapura kayak gini sendirian. Berani banget. Aku? Ngaku perasaan aja belum berani. Kamu jauh lebih hebat dari yang kamu kira.',fact:'Candi bentar adalah gerbang terbelah khas Bali, seolah satu candi dibelah dua untuk jalan masuk.'},
   {id:'candi',e:'🛕',title:'Candi di Balik Pohon',cap:'pelan-pelan',text:'Ada hal-hal yang dibangun pelan-pelan supaya bertahan lama. Batu demi batu. Aku harap perasaan juga begitu.',fact:'Candi Prambanan, yang jadi inspirasinya, dibangun sekitar abad ke-9 dan masih berdiri sampai sekarang.'},
   {id:'tebing',e:'🏝️',sea:true,title:'Pulau Kecil Berair Jernih',cap:'sejernih itu',text:'Airnya sejernih ini sampai dasarnya kelihatan. Aku pengen sejernih itu ke kamu. Suatu hari.',fact:'Terinspirasi dari pulau-pulau kecil di Selat Sunda, tempat kamu pernah berlayar.'},
+  {id:'paspor',e:'🛂',sea:true,title:'Pulau Cap Paspor',cap:'udah, udah, udah',text:'Malaysia, Thailand, Vietnam: udah. Bali sendirian: udah. Sebesi dan Krakatau: udah. Kamu ngumpulin tempat kayak orang ngumpulin perangko. Aku cuma pengen dengar cerita dari tiap capnya.',fact:'Paspor biasa Indonesia sekarang punya 48 halaman. Masih banyak halaman kosong buat diisi.'},
   {id:'piramida',e:'🐪',title:'Gurun Dua Piramida',cap:'sabar',text:'Piramida berdiri ribuan tahun tanpa bilang apa-apa. Aku nggak sesabar itu. Tapi buat kamu, aku lagi belajar.',fact:'Piramida Agung Giza dibangun sekitar 4.500 tahun lalu, dan lama jadi bangunan tertinggi buatan manusia.'},
   {id:'salju',e:'⛄',title:'Gunung yang Belum Kamu Lihat Saljunya',cap:'salju pertamamu',text:'Nanti pas kamu lihat salju pertama kali, pasti kamu ketawa karena napasmu jadi asap. Aku nggak harus ada di sebelahmu. Tapi aku pengen jadi orang pertama yang kamu kirimin fotonya.',fact:'Butiran salju hampir selalu bersisi enam, dan katanya nggak ada dua yang persis sama. Kayak kamu.'},
   {id:'kampung',e:'⛪',title:'Kampung & Gereja Kecil',cap:'pulang',text:'Ada rumah-rumah beratap melengkung kayak di kampung tepi danau, dan gereja kecil beratap merah. Aku nggak pernah berdoa supaya kamu milih aku. Aku cuma minta kamu bahagia. Kalau bahagiamu ternyata ada aku di dalamnya, itu bonus yang paling aku tunggu.',fact:'Rumah adat di sekitar Danau Toba punya atap melengkung yang ujungnya naik ke atas, seperti perahu.'},
@@ -725,6 +752,7 @@ const P=[
   {id:'ayunan',e:'🌳',title:'Ayunan di Pohon Besar',cap:'B + ?',text:'Di dekat pohonnya ada tulisan kecil: B + ?. Tanda tanyanya belum berani aku ganti. Mungkin suatu hari. Mungkin kamu yang gantiin.',fact:'Pohon tua bisa hidup ratusan tahun. Ukiran di batangnya ikut tumbuh, pelan-pelan makin lebar.'},
   {id:'krakatau',e:'🌋',sea:true,title:'Gunung Kecil yang Berasap',cap:'diam-diam hangat',text:'Dari luar cuma asap tipis. Di dalam, hangatnya nggak pernah padam. Itu aku, tiap kamu ketawa dan aku pura-pura biasa aja.',fact:'Anak Krakatau muncul dari laut tahun 1927, di bekas kaldera Krakatau yang meletus dahsyat tahun 1883.'},
   {id:'laguna',e:'💗',title:'Laguna yang Bentuknya Nggak Sengaja',cap:'bukan aku yang bikin',text:'Aku nggak bikin laguna ini jadi bentuk hati. Dia jadi sendiri. Kayak perasaanku ke kamu: nggak direncanain, tiba-tiba aja bentuknya begini.',fact:'Di Fiji ada pulau kecil bernama Tavarua yang kalau dilihat dari udara bentuknya mirip hati.'},
+  {id:'kue',e:'🎂',sea:true,title:'Pulau Kue',cap:'27 maret',text:'Kue ini belum boleh dimakan. Lagi nunggu tanggal 27 Maret. Lilinnya juga belum nyala, soalnya nanti kamu yang tiup.',fact:'Ulang tahun ke-27 di tanggal 27 disebut golden birthday. Cuma sekali seumur hidup.'},
   {id:'mercusuar',e:'🏮',title:'Mercusuar Lentera',cap:'selalu nyala',text:'Mercusuar nggak pernah teriak. Dia cuma nyala, tiap malam, di tempat yang sama, biar kapal pulang dengan selamat. Aku pengen kayak dia: nggak berisik, tapi selalu ada.',fact:'Sinar mercusuar dibuat berputar supaya kelihatan dari segala arah. Yang ini cuma punya satu arah tujuan.'},
   {id:'botol',e:'💌',sea:true,title:'Surat yang Nggak Pernah Terkirim',cap:'buat kamu',letter:true,text:'Hai. Kalau botol ini sampai ke kamu, berarti lautnya lebih berani dari aku.\n\nAku suka cara kamu bilang "ada lagi yang bisa dibantu?" bahkan ke orang yang ngomel. Aku suka kamu berani jalan sendirian ke tempat-tempat jauh. Aku suka kamu yang tetap pulang ke Bage dan ke GKPS, sejauh apa pun perginya.\n\nAku nggak tahu kapan aku berani ngomong langsung. Jadi sementara ini aku bikin pulau. Isinya semua tempat yang kamu suka, dua orang kecil yang jalan bareng, dan satu mercusuar yang nyala buat kamu.\n\nKamu nggak harus jawab apa-apa. Cukup tahu aja: ada yang sayang kamu, diam-diam, dan sabar.',fact:'Surat dalam botol tertua yang pernah ditemukan mengapung lebih dari 130 tahun sebelum sampai ke daratan.'}
 ];
