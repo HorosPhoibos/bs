@@ -228,6 +228,10 @@
   #gameFab.show:hover,#gameFab.show:focus-visible,#gameFab.show:active,#gameFab[aria-expanded="true"],
   #kosFab.show:hover,#kosFab.show:focus-visible,#kosFab.show:active,
   #dmFab:hover,#dmFab:focus-visible,#dmFab:active{opacity:1}
+  #pulauFab{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));z-index:12;height:38px;padding:0 13px;border-radius:30px;
+            display:flex;align-items:center;text-decoration:none;font-family:"Pixelify Sans";font-size:14px;color:#5a2f48;
+            background:linear-gradient(135deg,rgba(251,230,238,.95),rgba(236,224,250,.95));box-shadow:0 6px 18px rgba(120,60,90,.25);opacity:.45;transition:opacity .25s}
+  #pulauFab:hover,#pulauFab:focus-visible,#pulauFab:active{opacity:1}
   body.menu-open #kosFab.show{opacity:0}
   #gameMenu{position:fixed;left:16px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:12;width:min(300px,calc(100vw - 32px));
             background:#fff7ea;color:#2a1b3d;border-radius:16px;padding:10px;box-shadow:0 14px 34px rgba(0,0,0,.45);
@@ -642,6 +646,7 @@
   <a class="gitem" href="bintang.html"><span class="gi">🌠</span><span><b>Tangkap Bintang</b><small>tangkap bintang jatuh dari jendela kamar pink, lalu bikin permohonan</small></span></a>
 </div>
 <a id="kosFab" href="kos.html">🏢 kos-kosan dunia</a>
+<a id="pulauFab" href="pulau.html" title="Pulau yang Nggak Pernah Kuucapkan">🏝️ pulau</a>
 <button id="dmFab" aria-label="kirim pesan ke si pembawa lentera" title="kirim pesan ke si pembawa lentera">💌</button>
 <button id="music" aria-pressed="false">♪ musik<span class="eq"><i></i><i></i><i></i></span></button>
 <div id="toast"></div>
