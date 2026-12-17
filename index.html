@@ -1866,7 +1866,7 @@ const MEL=[76,79,84, 83,0,79, 81,79,76, 74,0,0, 76,79,81, 79,76,72, 74,76,74, 72
            72,76,79, 81,0,84, 83,81,79, 76,0,0, 77,76,74, 72,74,76, 74,71,74, 72,0,0];
 const BASS=[48,43,45,43,48,48,43,48, 48,41,43,48,41,48,43,48];
 const BEAT=60/66;
-let actx,bus,master,timer,nextT=0,step=0,playing=false;
+let actx,bus,master,timer,nextT=0,step=0,playing=false,songEl;
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function voice(f,time,vel,dec,partial=true){
   const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;
@@ -1899,6 +1899,9 @@ function initAudio(){
   const dl=actx.createDelay(1),fb=actx.createGain(),wet=actx.createGain();dl.delayTime.value=0.42;fb.gain.value=0.3;wet.gain.value=0.32;
   bus.connect(lp);lp.connect(master);lp.connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(master);
   master.connect(actx.destination);
+  /* lagu nina bobo beneran (dibuat di Gemini), lewat master biar bisa fade */
+  songEl=new Audio('musik/tidur.m4a');songEl.loop=true;songEl.preload='auto';songEl.setAttribute('playsinline','');
+  try{actx.createMediaElementSource(songEl).connect(master);}catch(e){}
 }
 function tick(){
   while(nextT<actx.currentTime+0.25){
@@ -1914,13 +1917,13 @@ function setMusic(on){
     if(!actx)initAudio(); actx.resume();
     // "bangunkan" konteks audio di Safari dengan satu buffer kosong, masih di dalam tap
     try{const b=actx.createBuffer(1,1,22050),src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start(0);}catch(e){}
-    nextT=actx.currentTime+0.1; clearInterval(timer); timer=setInterval(tick,60); tick();
+    {const p=songEl.play();if(p&&p.catch)p.catch(()=>{});}
     master.gain.cancelScheduledValues(actx.currentTime);master.gain.setValueAtTime(Math.max(master.gain.value,0.0001),actx.currentTime);
-    master.gain.exponentialRampToValueAtTime(0.55,actx.currentTime+1.5);
+    master.gain.exponentialRampToValueAtTime(0.8,actx.currentTime+2.5);
   }else if(actx){
     master.gain.cancelScheduledValues(actx.currentTime);master.gain.setValueAtTime(Math.max(master.gain.value,0.0001),actx.currentTime);
     master.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+0.8);
-    setTimeout(()=>{if(!playing)clearInterval(timer);},900);
+    setTimeout(()=>{if(!playing&&songEl)songEl.pause();},900);
   }
   playing=on;
   const b=$('#music');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);

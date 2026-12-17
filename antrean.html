@@ -112,7 +112,11 @@ let ac=null, soundOn=store.get('antre_sound',true);
 function tone(f,d=.1,type='triangle',v=.07){if(!soundOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02);}catch(e){}}
 const sfx={ring:()=>{tone(880,.08);setTimeout(()=>tone(988,.08),110);},good:()=>{tone(660,.08);setTimeout(()=>tone(990,.12),80);},bad:()=>tone(200,.18,'square',.05),end:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.2),i*120))};
 const setSound=()=>{$('#sound').textContent=soundOn?'🔈 suara: nyala':'🔇 suara: mati';};
-$('#sound').onclick=()=>{soundOn=!soundOn;store.set('antre_sound',soundOn);setSound();};setSound();
+$('#sound').onclick=()=>{setTimeout(bgmSync,0);soundOn=!soundOn;store.set('antre_sound',soundOn);setSound();};setSound();
+/* musik latar (dibuat di Gemini): nyala setelah tap pertama, ikut tombol suara */
+const bgm={el:null};function bgmSync(){if(!soundOn){if(bgm.el)bgm.el.pause();return;}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();if(!bgm.el){bgm.el=new Audio('musik/antrean.m4a');bgm.el.loop=true;bgm.el.setAttribute('playsinline','');const g=ac.createGain();g.gain.value=.32;ac.createMediaElementSource(bgm.el).connect(g).connect(ac.destination);}const p=bgm.el.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+document.addEventListener('pointerdown',function f1(){document.removeEventListener('pointerdown',f1);bgmSync();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bgm.el)bgm.el.pause();}else if(bgm.el)bgmSync();});
 
 /* penelepon: [avatar, nama, keterangan, pertanyaan, jawaban benar, [jawaban salah, reaksi], ...] */
 const CALLS=[

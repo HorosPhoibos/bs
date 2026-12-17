@@ -45,8 +45,10 @@
   .back,.counter,.tbtn{top:calc(12px + env(safe-area-inset-top));font-family:"Cormorant Garamond",serif;font-weight:600;font-size:14px;color:var(--ink);text-decoration:none;
         background:rgba(255,250,246,.9);border-radius:20px;padding:4px 11px;box-shadow:0 0 0 1px rgba(217,169,74,.5),0 4px 10px rgba(80,30,60,.12)}
   .back{left:calc(12px + env(safe-area-inset-left))}
-  .counter{right:calc(56px + env(safe-area-inset-right));font-family:Caveat,cursive;font-size:17px;padding:1px 10px;pointer-events:none}
+  .counter{right:calc(100px + env(safe-area-inset-right));font-family:Caveat,cursive;font-size:17px;padding:1px 10px;pointer-events:none}
   .tbtn{right:calc(12px + env(safe-area-inset-right));border:0;width:36px;height:30px;padding:0;cursor:pointer;font-size:16px}
+  #bMusic{right:calc(56px + env(safe-area-inset-right))}
+  #bMusic.off{opacity:.55}
   .dock{left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;padding:8px 10px;border-radius:40px;
         background:rgba(255,250,246,.84);box-shadow:0 10px 26px rgba(120,60,90,.22),inset 0 0 0 2px rgba(255,255,255,.6);outline:2px dashed rgba(184,50,78,.3);outline-offset:-6px}
   .btn{position:relative;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;font-size:18px;display:grid;place-items:center;
@@ -174,6 +176,7 @@
 <div class="ui title"><h1>Pulau buat Kamu</h1><div class="sky" id="sky"></div></div>
 <a class="ui back" href="./">← pulang</a>
 <div class="ui counter" id="counter"></div>
+<button class="ui tbtn" id="bMusic" title="musik" aria-label="musik nyala atau mati">🎵</button>
 <button class="ui tbtn" id="bTime" title="ganti siang / malam" aria-label="ganti siang atau malam">🌙</button>
 <div class="ui hint" id="hint" style="opacity:0">geser buat muter · tap laut buat berenang 🏊‍♀️ · tap mutiara 💗</div>
 <div class="ui toast" id="toast"></div>
@@ -1040,6 +1043,21 @@ function skyText(){const hari=now.toLocaleDateString('id-ID',{weekday:'long',day
   $('#sky').textContent=`${hari} · ${night?'malam 🌙':HOUR<10&&HOUR>=5?'pagi ☀️':HOUR>=15&&HOUR<18?'sore 🌇':'siang 🌤️'}${freshW()?' · '+weather.label:''}${DES?' · salju ❄️':''}`;
   $('#bTime').textContent=night?'☀️':'🌙';rain.visible=!!(freshW()&&weather.kind==='rain');}
 skyText();
+
+/* ---------- musik: ikut suasana (pagi, malam, hujan, salju, peluk) ---------- */
+const MUSIC={on:store.get('pulau_music',true),ctx:null,tr:{},cur:null};
+const MUS_VOL={pagi:.5,malam:.55,hujan:.55,salju:.5,peluk:.7};
+function moodTrack(){return hugState?'peluk':night?'malam':(freshW()&&weather.kind==='rain')?'hujan':DES?'salju':'pagi';}
+function musTrack(k){if(MUSIC.tr[k])return MUSIC.tr[k];const a=new Audio('musik/'+k+'.m4a');a.loop=true;a.preload='auto';a.setAttribute('playsinline','');
+  const src=MUSIC.ctx.createMediaElementSource(a),g=MUSIC.ctx.createGain();g.gain.value=0;src.connect(g).connect(MUSIC.ctx.destination);return MUSIC.tr[k]={a,g};}
+function musFade(t,v,sec){const g=t.g.gain,n=MUSIC.ctx.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(v,n+sec);}
+function musUpdate(force){if(!MUSIC.ctx)return;const want=MUSIC.on&&!document.hidden?moodTrack():null;if(want===MUSIC.cur&&!force)return;
+  const old=MUSIC.cur&&MUSIC.tr[MUSIC.cur];if(old&&MUSIC.cur!==want){musFade(old,0,2.5);const oa=old.a;setTimeout(()=>{if(MUSIC.tr[MUSIC.cur]!==old)oa.pause();},2700);}
+  MUSIC.cur=want;if(!want)return;const t=musTrack(want);if(want==='peluk'){try{t.a.currentTime=0;}catch(e){}}if(t.a.paused){t.a.play().catch(()=>{});}musFade(t,MUS_VOL[want]||.5,want==='peluk'?1.5:3);}
+function musStart(){try{if(!MUSIC.ctx)MUSIC.ctx=new (window.AudioContext||window.webkitAudioContext)();MUSIC.ctx.resume();}catch(e){return;}musUpdate(true);}
+function musBtn(){const b=$('#bMusic');b.textContent=MUSIC.on?'🎵':'🔇';b.classList.toggle('off',!MUSIC.on);}musBtn();
+$('#bMusic').onclick=()=>{MUSIC.on=!MUSIC.on;store.set('pulau_music',MUSIC.on);musBtn();musStart();toast(MUSIC.on?'musiknya nyala lagi 🎵':'musik dimatiin. pulaunya jadi sunyi 🤫');};
+setInterval(()=>musUpdate(),1000);document.addEventListener('visibilitychange',()=>musUpdate());
 function setNight(v){night=v;document.body.classList.toggle('night',night);skyText();}
 $('#bTime').onclick=()=>{setNight(!night);toast(night?'malam di pulau. lenteranya nyala semua 🏮':'pagi di pulau ☀️');};
 $('#bWeather').onclick=()=>{if(!navigator.geolocation){toast('HP ini nggak bisa kasih lokasi, cuacanya tetap cerah di pulau ☀️');return;}
@@ -1053,7 +1071,7 @@ $('#bWeather').onclick=()=>{if(!navigator.geolocation){toast('HP ini nggak bisa 
 function photoMode(){document.body.classList.add('photo');toast('mode foto: tap di mana aja buat balik');setTimeout(()=>addEventListener('pointerdown',()=>document.body.classList.remove('photo'),{once:true}),60);};
 
 /* ---------- pembuka ---------- */
-$('#enter').onclick=()=>{$('#intro').classList.add('out');document.body.classList.remove('intro');overview();lastInput=performance.now();
+$('#enter').onclick=()=>{musStart();$('#intro').classList.add('out');document.body.classList.remove('intro');overview();lastInput=performance.now();
   setTimeout(()=>{$('#intro').remove();her.pose='wave';say(her,'kamu','(eh, ada yang dateng!)',3000);setTimeout(()=>{her.pose=null;say(him,'aku',TIMELY,6200);},2800);},1300);
   setTimeout(()=>{if(!touched&&!act&&!hugState){$('#hint').style.opacity=1;setTimeout(hideHint,8000);}},10500);
   if(now.getMonth()+1===BD.m&&now.getDate()===BD.d)setTimeout(()=>{toast('🎂 Selamat ulang tahun! Seluruh pulau ikut nyanyi (fals, tapi tulus)');heartBurst(1.4,2,3.5,12);},2500);};

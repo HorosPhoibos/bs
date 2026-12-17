@@ -163,7 +163,11 @@ function blip(f,d=.08,type='triangle',v=.08){ if(!soundOn)return; try{ ac=ac||ne
   o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02);}catch(e){} }
 const sfx={pick:()=>blip(520,.06),drop:()=>{blip(660,.07);setTimeout(()=>blip(880,.08),60);},bad:()=>blip(180,.15,'square',.05),turn:()=>blip(740,.05),
   win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>blip(f,.22,'triangle',.09),i*120))};
-$('#sound').onclick=()=>{soundOn=!soundOn;store.set('koper_sound',soundOn);$('#sound').textContent=soundOn?'🔈 suara: nyala':'🔇 suara: mati';if(soundOn)blip(660);};
+$('#sound').onclick=()=>{setTimeout(bgmSync,0);soundOn=!soundOn;store.set('koper_sound',soundOn);$('#sound').textContent=soundOn?'🔈 suara: nyala':'🔇 suara: mati';if(soundOn)blip(660);};
+/* musik latar (dibuat di Gemini): nyala setelah tap pertama, ikut tombol suara */
+const bgm={el:null};function bgmSync(){if(!soundOn){if(bgm.el)bgm.el.pause();return;}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();if(!bgm.el){bgm.el=new Audio('musik/koper.m4a');bgm.el.loop=true;bgm.el.setAttribute('playsinline','');const g=ac.createGain();g.gain.value=.32;ac.createMediaElementSource(bgm.el).connect(g).connect(ac.destination);}const p=bgm.el.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+document.addEventListener('pointerdown',function f1(){document.removeEventListener('pointerdown',f1);bgmSync();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bgm.el)bgm.el.pause();}else if(bgm.el)bgmSync();});
 $('#sound').textContent=soundOn?'🔈 suara: nyala':'🔇 suara: mati';
 
 /* ---------- pembuat puzzle: potong isi koper jadi barang (pasti bisa diselesaikan) ---------- */

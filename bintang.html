@@ -75,7 +75,11 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 const cv=$('#cv'),c=cv.getContext('2d'),W=160,H=220;
 let ac=null,soundOn=store.get('bintang_sound',true);
 function tone(f,d=.08,type='triangle',v=.06){if(!soundOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02);}catch(e){}}
-const setSound=()=>{$('#sound').textContent=soundOn?'🔈 suara: nyala':'🔇 suara: mati';};$('#sound').onclick=()=>{soundOn=!soundOn;store.set('bintang_sound',soundOn);setSound();};setSound();
+const setSound=()=>{$('#sound').textContent=soundOn?'🔈 suara: nyala':'🔇 suara: mati';};$('#sound').onclick=()=>{setTimeout(bgmSync,0);soundOn=!soundOn;store.set('bintang_sound',soundOn);setSound();};setSound();
+/* musik latar (dibuat di Gemini): nyala setelah tap pertama, ikut tombol suara */
+const bgm={el:null};function bgmSync(){if(!soundOn){if(bgm.el)bgm.el.pause();return;}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();if(!bgm.el){bgm.el=new Audio('musik/bintang.m4a');bgm.el.loop=true;bgm.el.setAttribute('playsinline','');const g=ac.createGain();g.gain.value=.32;ac.createMediaElementSource(bgm.el).connect(g).connect(ac.destination);}const p=bgm.el.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+document.addEventListener('pointerdown',function f1(){document.removeEventListener('pointerdown',f1);bgmSync();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bgm.el)bgm.el.pause();}else if(bgm.el)bgmSync();});
 
 function R(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
 function disc(cx,cy,r,col){c.fillStyle=col;for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r-y*y));c.fillRect(Math.round(cx-w),Math.round(cy+y),w*2+1,1);}}
