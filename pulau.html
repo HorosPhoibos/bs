@@ -770,7 +770,7 @@ function makePerson(me){const g=new THREE.Group(),body=new THREE.Group();g.add(b
   for(let i=0;i<8;i++){const r=mesh(new THREE.TorusGeometry(.3,.085,8,6,Math.PI/4),SM(i%2?0xffffff:(me?0x6fa3d9:0xff8fb1),{roughness:.4}),0,0,0,ring);r.rotation.z=i*Math.PI/4;r.castShadow=false;}
   ring.visible=false;
   g.scale.setScalar(S);
-  return{g,body,legs,arms,head,eyes,lids,blush,ring,hairBack,me,shut:false,leanF:0,blushK:0,carry:null,target:null,speed:me?1.95:1.65,phase:0,moving:false,onArrive:null,pose:null,swim:false,ringS:0,trail:0,blink:2+Math.random()*3,
+  return{g,body,legs,arms,head,eyes,lids,blush,ring,hairBack,me,shut:false,step:0,leanF:0,blushK:0,carry:null,target:null,speed:me?1.95:1.65,phase:0,moving:false,onArrive:null,pose:null,swim:false,ringS:0,trail:0,blink:2+Math.random()*3,
     goTo(x,z,cb){this.target=[x,z];this.onArrive=cb||null;},
     update(dt,t){let mv=false;const free=this.pose==='hug';let swim=false;
       if(this.anchor){const a=this.anchor(t);this.g.position.set(a.x,a.y,a.z);this.g.rotation.y=a.ry;this.target=null;}
@@ -786,9 +786,9 @@ function makePerson(me){const g=new THREE.Group(),body=new THREE.Group();g.add(b
       if(swim&&!this.swim&&!this.me)onSwim();
       const ty=swim?waterY(x,z,t)-.6*S:H(x,z);this.g.position.y+=(ty-this.g.position.y)*Math.min(1,dt*9);
       if(swim&&mv){this.trail-=dt;if(this.trail<0){this.trail=.34;ripple({x,y:ty+.6*S,z},.55);}}}
-      this.swim=swim;this.moving=mv;
+      if(this.step)mv=true;this.swim=swim;this.moving=mv;
       this.ringS+=((swim?1:0)-this.ringS)*Math.min(1,dt*7);this.ring.visible=this.ringS>.03;this.ring.scale.setScalar(Math.max(.01,this.ringS));
-      if(mv)this.phase+=dt*(swim?7:11);const sw=mv?Math.sin(this.phase)*.7:0,P=this.pose,L=this.legs,A=this.arms,lr=(o,k,v,f)=>{o[k]+=(v-o[k])*(f||.25);};
+      if(mv)this.phase+=dt*(this.step||(swim?7:11));const sw=mv?Math.sin(this.phase)*.7:0,P=this.pose,L=this.legs,A=this.arms,lr=(o,k,v,f)=>{o[k]+=(v-o[k])*(f||.25);};
       const sitting=P==='sit'||P==='lean'||P==='fish'||P==='piano';
       if(sitting){lr(L[0].rotation,'x',-1.45);lr(L[1].rotation,'x',-1.45);}else if(P==='ride'){lr(L[0].rotation,'x',-1.1);lr(L[1].rotation,'x',-1.1);lr(L[0].rotation,'z',-.35);lr(L[1].rotation,'z',.35);}else if(P==='pick'){lr(L[0].rotation,'x',-1.2);lr(L[1].rotation,'x',.3);}else if(P==='lie'){lr(L[0].rotation,'x',0);lr(L[1].rotation,'x',0);}
       else{lr(L[0].rotation,'x',sw,.3);lr(L[1].rotation,'x',-sw,.3);}
@@ -816,6 +816,7 @@ function makePerson(me){const g=new THREE.Group(),body=new THREE.Group();g.add(b
       this.body.position.y=P==='lie'?.22:P==='dance'?Math.abs(Math.sin(t*6.283))*.07:swim?Math.sin(t*3+(this.me?1:0))*.03:mv?Math.abs(Math.sin(this.phase))*.05:Math.sin(t*2+(this.me?1:0))*.012;
       const gy=P==='sway'?.1:P==='shy'?.055:P==='piano'?.035:0;lr(this.body.rotation,'z',gy*Math.cos(KEY.b),.2);if(gy>.05)this.body.position.y=Math.abs(Math.sin(KEY.b))*.022;
       this.head.rotation.z=gy?gy*1.1*Math.cos(KEY.b-.35)+(P==='shy'?.14:0):P==='lean'?(this.me?.12:-.35):mv?0:Math.sin(t*.9+(this.me?2:0))*.06;
+      if(this.tilt)this.head.rotation.z=this.tilt;
       lr(this.head.rotation,'x',P==='look'?-.4:P==='shy'?.2:P==='piano'?.04+KEY.l*.05:(this.me&&(P==='give'||this.leanF>0))?.3:0,.1);if(this.hairBack)this.hairBack.rotation.x=mv&&!swim?-.12+Math.sin(this.phase*2)*.04:0;
       this.blink-=dt;const b=this.blink<0&&this.blink>-.12;this.eyes.forEach(e=>e.visible=!(b||this.shut));this.lids.forEach(e=>e.visible=b||this.shut);this.blush.forEach(m=>m.opacity=Math.min(1,.65+this.blushK));if(this.blink<-.12)this.blink=2.5+Math.random()*3.5;}};}
 const her=makePerson(false),him=makePerson(true);
@@ -1122,7 +1123,7 @@ const NADA=(()=>{const un=q=>{let t=0;return q.split(' ').map(z=>{const [d,p]=z.
   r:un('c,4 14,3 14,4 15,6 14,6 13,6 14,6 29,8 13,7 14,8 14,5 3c,0 15,2 14,2 13,0 28,3 3d,4 12,2 15,1 15,2 18,1 11,2 19,2 23,2 13,3 28,5 j,6 l,3 14,3 3b,1 29,0 g,0 n,1 15,3 28,2 27,3 15,3 14,3 1a,4 y,2 13,0 23,5 n,1 1s,2 13,5 14,3 13,1 14,0 29,0 28,2 14,0 14,0 13,2 15,3 3b,2 g,0 1t,3 h,6 g,0 2f,0 n,0 25,3 k,1 27,2 u,1 i,5 x,3 14,3 3c,4 s,6 1c,0 17,5 28,2 o,2 g,3 x,1 1c,3 14,3 14,0 14,5 14,3 14,3 3c,3 28,0 14,2 14,3 28,2 1w,4 1c,4 17,5 1p,3 k,4 13,0 22,5 1b,4 13,3 15,3 14,3 27,5 28,3 14,8 17,3 12,3 13,1 14,3 14,3 3c,1 28,3 15,3 13,5 14,3 14,3 19,1 t,3 1d,5 12,5 15,3 13,3 s,5 3h,6 1d,3 12,0 14,3 14,3 13,5 3c,1 1c,0 x,0 13,3 15,3 14,3 1u,0 m,2 v,1 16,2 u,2 1d,3 14,3 14,3 13,2 29,3 12,0 14,5 29,4 m,3 i,0 29,2 13,2 15,5 14,2 13,3 t,1 1f,5 1z,3 1d,3 v,5 1d,2 14,1 14,3 15,3 3b,1 28,5 15,3 14,3 28,2 22,2 1b,3 13,3 14,3 14,3 14,5 27,2 w,0 1c,3 13,4 w,1 1e,3 12,3 1z,3 1f,3 13,5 15,2 14,1 13,3 15,3 14,1 1n,1 l,2 15,3 13,3 14,3 14,3 28,2 13,3 14,2 14,5 15,3 13,3 14,0 o,3 f,0 29,2 28,2 15,1 13,2 14,3 14,3 l,3 k,2 4f,5 n,1 3t,5 14,6 14,6 14,7 14,7 14,7 14,7 14,7 3c,2 14,6 l,7 j,7 14,7 14,7 14,7 3c,2 14,7 k,6 l,6 13,1 14,3 14,4'),
   l:un('c 14 15 3d 16 24 14 16 14 37 12 1b 11 2e 38 11 16 14 18 12 y 1b 19 16 w 12 17 11 3c 29 13 16 27 27 15 14 15 12 37 17 19 12 z 2d 1o 1c 1d 17 14 13 15 3b 28 x 2f 2c 11 1w 1o w 13 3d x 1b 13 13 13 q 1l 15 17 11 11 2b 3b 28 13 16 26 1x 17 2f 15 10 25 2e 16 13 22 v 2d 17 13 1c 16 12 3c 28 13 17 14 12 21 1f 11 15 1y 13 28 1i z 13 19 t 3i 1c y 13 16 2l 1t 16 v 13 2f 16 27 y 1b 13 p 12 r 1s 1a 15 13 1u 3a 2f r 1q 15 15 3a 28 14 16 27 22 1f 22 z 19 28 12 19 10 12 1a y 22 1w p 10 14 15 28 2a 14 11 14 13 2a 13 13 r 1h 15 13 12 2a 22 1c 20 1b r 1y 1h 1e 4h 16 14 15 11 12 17 17 14 39 13 13 16 13 3c 19 y 14 15 14'),
   e:'565655666554432023567766554378897888777876534388998988898876576777777666543223115655454357657777687787888888866788977878877765467666676654324554565432575437889998888888765343899878888988768877888776776542231146655553575577878766768889986777777654688787898878776766544212016554334347668997888899875423999788889777532277476776777666746777897666546765558998998888788765777789789876867478766546554432231167665644565689978888987743339898978998765687777777547889788879887676566566554487788877677667557878766676776443303643210011321234445555675322244465444556310025565433357860'};})();
-const KEY={r:0,l:0,rp:4,lp:2,b:0}; /* b: fase goyang, satu ayunan kanan-kiri tiap empat ketuk */
+let langitAt=null;const KEY={r:0,l:0,rp:4,lp:2,b:0}; /* b: fase goyang, satu ayunan kanan-kiri tiap empat ketuk */
 /* panggung kecil: lampu sorot, genangan cahaya, lightstick penonton */
 const konser=new THREE.Group();konser.visible=false;scene.add(konser);let konserK=0,konserOn=false,konserE=0,konserC=0;
 const BEATP=.39995,BEAT0=.128;
@@ -1142,10 +1143,75 @@ function konserFrame(dt,t){KEY.r*=Math.exp(-dt*9);KEY.l*=Math.exp(-dt*6);konserK
   if(!konserOn&&konserK<.02){if(konser.visible){konser.visible=false;konserK=0;stageL.position.copy(stageP);stageL.color.copy(stageC);}return;}
   const K=konserK,E=konserE;sun.intensity*=1-.6*K;hemi.intensity*=1-.5*K;for(let i=1;i<nightLights.length;i++)nightLights[i].intensity*=1-.5*K;
   beams.forEach((b,i)=>{b.rotation.x=(i-1.5)*.12+Math.sin(t*.55+i*1.9)*.2;b.rotation.z=-.42+Math.sin(t*.42+i*1.3)*.12;kcT.copy(KC[(i+konserC)%4]);b.material.uniforms.c.value.lerp(kcT,Math.min(1,dt*2.5));
-    b.material.uniforms.o.value=K*(.3+.2*E+.28*(i%2?KEY.r:KEY.l));const q=pools[i];q.material.color.copy(b.material.uniforms.c.value);q.material.opacity=K*(.08+.08*E+.12*(i%2?KEY.r:KEY.l));});
+    b.material.uniforms.o.value=(langitAt?.4:1)*K*(.3+.2*E+.28*(i%2?KEY.r:KEY.l));const q=pools[i];q.material.color.copy(b.material.uniforms.c.value);q.material.opacity=K*(.08+.08*E+.12*(i%2?KEY.r:KEY.l));});
   keyG[0].position.set((4.5-KEY.rp)*.05-.12,.47,.24);keyG[0].material.opacity=K*KEY.r;keyG[1].position.set(.2+KEY.lp*.05,.47,.24);keyG[1].material.opacity=K*KEY.l;
   const a=stG.attributes.position;for(let i=0;i<STN;i++){const q=stB[i],w=Math.sin(t*Math.PI/.8+q[3]);a.setXYZ(i,q[0],q[1]+Math.abs(w)*.06,q[2]+w*.13);}a.needsUpdate=true;sticks.material.opacity=K*.85;
-  konser.localToWorld(stageL.position.set(-1.1,2.5,.6));stageL.color.lerp(kcT.copy(KC[konserC%4]).lerp(stageC,.55),Math.min(1,dt*2));stageL.intensity=K*(.95+.25*E+.15*KEY.r);}
+  if(langitAt)stageL.position.copy(langitAt);else konser.localToWorld(stageL.position.set(-1.1,2.5,.6));stageL.color.lerp(kcT.copy(KC[konserC%4]).lerp(stageC,.55),Math.min(1,dt*2));stageL.intensity=(langitAt?1.5:1)*K*(.95+.25*E+.15*KEY.r);}
+/* adegan langit: di tengah lagu dia bangun dari piano, gandengan naik tangga cahaya, dansa di atas pulau, terus "pluk" balik.
+   LANGIT0 = detik di rekaman waktu dia berdiri. geser angka ini kalau mau pas di lirik tertentu */
+const LANGIT0=54,LANGIT_UP=5.6,STEPN=16,steps=[];
+for(let i=0;i<STEPN;i++){const g=new THREE.Group(),q=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.62),new THREE.MeshBasicMaterial({map:dotTex,color:KC[i%4],transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false}));q.rotation.x=-Math.PI/2;g.add(q);
+  const e=new THREE.Mesh(new THREE.BoxGeometry(.86,.035,.26),new THREE.MeshBasicMaterial({color:KC[i%4].clone().lerp(new THREE.Color(0xffffff),.45),transparent:true,opacity:0,depthWrite:false,fog:false}));g.add(e);g.visible=false;scene.add(g);steps.push({g,q,e,k:0});}
+const plukS=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(textCanvas(['pluk!'],{size:80,font:'700 80px Caveat, cursive',color:'#e2476c',glow:'rgba(255,255,255,.95)'})),transparent:true,opacity:0,depthWrite:false,depthTest:false,fog:false}));plukS.visible=false;scene.add(plukS);
+function langit(o){ /* o: {mx,mz,my,mry, hx,hz,hy,hry, y, px,pz, jalan:[[x,z],...]} */
+  const ss=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);},mix=(a,b,k)=>a+(b-a)*k,lerpA=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
+  const A=camD.az,cam0={x:camD.tgt.x,y:camD.tgt.y,z:camD.tgt.z,rad:camD.rad,pol:camD.pol,az:camD.az},v=(x,y,z)=>new THREE.Vector3(x,y,z);
+  /* cari arah tangga yang nggak nabrak pohon */
+  let D=[Math.cos(A),-Math.sin(A)],L=4.6;const base=Math.atan2(D[0],D[1]);
+  out:for(const len of[4.6,3.4,2.4])for(const d of[0,.3,-.3,.6,-.6,.9,-.9,1.3,-1.3,1.7,-1.7,2.2,-2.2,2.7,-2.7,3.14]){const a=base+d,dx=Math.sin(a),dz=Math.cos(a),sx=Math.cos(a),sz=-Math.sin(a);
+    if([-.5,0,.5].every(k=>[.35,1.3].every(h=>viewClear(v(o.hx+sx*k,o.hy+h,o.hz+sz*k),v(o.hx+dx*len+sx*k,o.hy+LANGIT_UP+h,o.hz+dz*len+sz*k))))){D=[dx,dz];L=len;break out;}}
+  const ry=Math.atan2(D[0],D[1]),sx=Math.cos(ry),sz=-Math.sin(ry),TX=o.hx+D[0]*L,TZ=o.hz+D[1]*L,TY=o.hy+LANGIT_UP;
+  steps.forEach((q,i)=>{const k=(i+.5)/STEPN;q.k=0;q.g.position.set(o.hx+D[0]*L*k,o.hy+LANGIT_UP*k-.03,o.hz+D[1]*L*k);q.g.rotation.y=ry;});
+  const H0={x:o.hx,y:o.hy,z:o.hz,ry:o.hry},M0={x:o.mx,y:o.my,z:o.mz,ry:o.mry},hp={...H0},mp={...M0};let u=0,said=0,lant=0,nt=0,landed=false,az=A,done=false,put=ry,cut=false,hold=null;
+  const SAY=[[.2,him,'aku','Sini, ikut bentar.',2800],[5.4,her,'kamu','(eh, ini naik?)',2800],[28.6,him,'aku','Bagus ya, dari sini.',3800],[34.4,him,'aku','Eh, pianonya.',2000]];
+  const pair=(cx,cy,cz,a,g)=>{const x=Math.cos(a),z=-Math.sin(a);return[{x:cx-x*g,y:cy,z:cz-z*g},{x:cx+x*g,y:cy,z:cz+z*g}];};
+  const set=(p,q,r)=>{p.x=q.x;p.y=q.y;p.z=q.z;p.ry=r;};
+  him.anchor=()=>mp;her.anchor=()=>hp;
+  const P1=pair(o.hx,o.hy,o.hz,ry,.27),W=[[o.mx,o.mz],...o.jalan,[P1[1].x,P1[1].z]],seg=W.slice(1).map((w,i)=>Math.hypot(w[0]-W[i][0],w[1]-W[i][1])),tot=seg.reduce((a,b)=>a+b,0);
+  const self={get done(){return done;},
+    upd(dt,c){const want=c-LANGIT0;u+=dt;if(Math.abs(want-u)>.4)u=want;else u+=(want-u)*Math.min(1,dt*2);
+      if(said<SAY.length&&u>=SAY[said][0]){const q=SAY[said++];say(q[1],q[2],q[3],q[4]);}
+      const sit=ss(u/.9);
+      if(u<3.2){ /* berdiri, nyamperin dia */
+        him.pose=null;let d=ss((u-.6)/2.4)*tot,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++;}const k=Math.min(1,d/seg[i]),x=mix(W[i][0],W[i+1][0],k),z=mix(W[i][1],W[i+1][1],k),mvg=u>.7&&u<2.9;
+        him.step=mvg?10:0;mp.x=x;mp.z=z;mp.y=mix(o.my,H(x,z),sit);if(mvg)mp.ry=lerpA(mp.ry,Math.atan2(W[i+1][0]-W[i][0],W[i+1][1]-W[i][1]),Math.min(1,dt*9));else if(u>1)mp.ry=lerpA(mp.ry,Math.atan2(hp.x-x,hp.z-z),Math.min(1,dt*8));
+        her.pose=u<1.2?'sway':'shy';her.shut=false;hp.ry=lerpA(hp.ry,Math.atan2(x-hp.x,z-hp.z),Math.min(1,dt*3));const k2=ss((u-1.6)/1.6);hp.x=mix(H0.x,P1[0].x,k2);hp.z=mix(H0.z,P1[0].z,k2);}
+      else if(u<13.6){ /* gandengan naik tangga cahaya */
+        const k=Math.max(0,Math.min(1,(u-4)/9.2)),kk=k<.5?k*k*2*.5+k*.5:1-((1-k)*(1-k)*2*.5+(1-k)*.5),q=pair(mix(o.hx,TX,kk),mix(o.hy,TY,kk),mix(o.hz,TZ,kk),ry,.27),on=u>4&&u<13.1;
+        her.pose=him.pose=null;her.hold=1;him.hold=0;her.step=him.step=on?7.5:0;const look=ss((u-6.5)/1)*(1-ss((u-9.5)/1))*.5;
+        set(hp,q[0],lerpA(hp.ry,ry+look,Math.min(1,dt*6)));set(mp,q[1],lerpA(mp.ry,ry-look,Math.min(1,dt*6)));
+        steps.forEach((st,i)=>{const at=(i+.5)/STEPN;if(kk>at-.17&&st.k<1&&u>3.6)st.k=Math.min(1,st.k+dt*3.2);});
+        nt-=dt;if(nt<0&&on){nt=.55;noteBurst(q[0].x,q[0].y-.1,q[0].z);}}
+      else if(u<34.6){ /* dansa di atas pulau */
+        her.step=him.step=0;const w=u-13.6,kiss=ss((u-28.2)/1.2)*(1-ss((u-33.2)/1)),spin=ss((u-20.5)/3)*Math.PI*2,g=mix(mix(.27,.36,ss(w/1)),.2,kiss),fl=Math.sin(w*.9)*.13,cx=TX+Math.sin(w*.35)*.5,cz=TZ+(1-Math.cos(w*.35))*.5;
+        put-=dt*.62*(1-ss((u-25.4)/1.6));const a=put,x=Math.cos(a),z=-Math.sin(a),in1=ss(w/1.1);
+        set(hp,{x:cx-x*g,y:TY+fl,z:cz-z*g},lerpA(ry,Math.atan2(x,z),in1)+spin);set(mp,{x:cx+x*g,y:TY+fl,z:cz+z*g},lerpA(ry,Math.atan2(-x,-z),in1));
+        const tw=u>20.7&&u<23.2,lihat=kiss>.25;hp.ry=lerpA(hp.ry,a,kiss);mp.ry=lerpA(mp.ry,a,kiss);
+        her.pose=lihat?null:tw?'sway':'give';him.pose=lihat?null:tw?'peace':'give';her.hold=lihat?1:null;him.hold=lihat?0:null;her.tilt=-.3*ss((u-29.6)/1.4)*(1-ss((u-33.4)/.8));
+        steps.forEach(st=>st.k=Math.max(0,st.k-dt*.8));nt-=dt;if(nt<0){nt=.9;if(kiss<.3)noteBurst(cx,TY+.9,cz);}
+        if(lant<2&&w>lant*7){lant++;for(let i=0;i<16;i++){const b=new THREE.Sprite(new THREE.SpriteMaterial({map:lanternTex,transparent:true,depthWrite:false,fog:false})),an=Math.random()*6.28,r=1.8+Math.random()*4.5;b.position.set(TX+Math.cos(an)*r,TY-3+Math.random()*3,TZ+Math.sin(an)*r);b.scale.setScalar(.45+Math.random()*.3);scene.add(b);lanterns.push({s:b,t:-Math.random()*2,v:.28+Math.random()*.25,ph:Math.random()*6});}}}
+      else if(u<37.1){ /* jatuh, pluk */
+        const k=(u-34.6)/2.5,hop=k<.24?Math.sin(k/.24*Math.PI/2)*.35:.35,f=k<.24?0:Math.pow((k-.24)/.76,2),xz=ss((k-.1)/.85);her.hold=him.hold=null;her.tilt=0;her.pose=him.pose='dance';
+        if(!self.a){self.a={...hp};self.b={...mp};}
+        const go=(p,s0,e,w)=>{p.x=mix(s0.x,e.x,xz);p.z=mix(s0.z,e.z,xz);p.y=mix(s0.y+hop,e.y,f);p.ry=lerpA(s0.ry,e.ry,xz)+w*ss(k)*Math.PI*2;};go(hp,self.a,H0,1);go(mp,self.b,M0,-1);steps.forEach(st=>st.k=0);}
+      else{if(!landed){landed=true;self.off();set(hp,H0,H0.ry);set(mp,M0,M0.ry);him.pose='piano';her.pose='sway';noteBurst(o.mx,o.my+1,o.mz);noteBurst(o.px,o.my+1,o.pz);plukS.visible=true;plukS.position.set(o.px,o.hy+1.45,o.pz);}
+        const w=u-37.1,sq=Math.exp(-w*4.5)*Math.cos(w*17)*.3;[her,him].forEach(p=>p.g.scale.set(S*(1+sq*.55),S*(1-sq),S*(1+sq*.55)));plukS.material.opacity=Math.max(0,1-Math.max(0,w-.5)/.7);const ps=.42*(1+Math.exp(-w*6)*.5);plukS.scale.set(ps,ps*plukS.material.map.image.height/plukS.material.map.image.width,1);
+        if(w>1.6){done=true;say(her,'kamu','(kok udah di bawah)',3200);[her,him].forEach(p=>p.g.scale.setScalar(S));plukS.visible=false;}}
+      steps.forEach(st=>{st.g.visible=st.k>.01;st.q.material.opacity=st.k*(.5+.35*KEY.r);st.e.material.opacity=st.k*.75;});
+      /* kamera */
+      const mxx=(hp.x+mp.x)/2,myy=(hp.y+mp.y)/2,mzz=(hp.z+mp.z)/2;
+      if(u<37.1&&u>1){const sky=ss((u-11)/5),k=ss((u-2.6)/2.2);camD.tgt.set(mix(cam0.x,mxx,k),mix(cam0.y,myy+.55,k),mix(cam0.z,mzz,k));
+        const kc=ss((u-27.5)/2)*(1-ss((u-33.4)/1));camD.rad=mix(mix(cam0.rad,6.3,k),mix(6.6,5.2,kc),sky);camD.pol=mix(cam0.pol,mix(1.12,1.2,kc),sky);if(u<25)az+=dt*.13*sky;else if(u<34.6){let d=put+Math.PI+.5-az;d=Math.atan2(Math.sin(d),Math.cos(d));az+=d*Math.min(1,dt*1.3);} /* lihat pulau bareng: kamera serong dari belakang */
+        camD.az=az;
+        if(u>=34.6){if(!hold)hold={x:camS.tgt.x,y:camS.tgt.y,z:camS.tgt.z,rad:camS.rad,pol:camS.pol,az:camS.az};
+          if(u<35.7){camD.tgt.set(hold.x,hold.y-.5*ss((u-34.8)/.9),hold.z);camD.rad=hold.rad;camD.pol=hold.pol-.12*ss((u-34.8)/.9);camD.az=hold.az;}
+          else{camD.tgt.set(cam0.x,cam0.y,cam0.z);camD.rad=cam0.rad;camD.pol=cam0.pol;camD.az=cam0.az;if(!cut){cut=true;camS.tgt.copy(camD.tgt);camS.rad=camD.rad;camS.pol=camD.pol;camS.az=camD.az;}}}}
+      else if(u>=37.1){camD.tgt.set(cam0.x,cam0.y,cam0.z);camD.rad=cam0.rad;camD.pol=cam0.pol;camD.az=camS.az+Math.atan2(Math.sin(cam0.az-camS.az),Math.cos(cam0.az-camS.az));}
+      if(u>3&&!landed){langitAt=langitAt||v(0,0,0);langitAt.set(mxx+Math.sin(camS.az)*1.6,myy+1.9,mzz+Math.cos(camS.az)*1.6);}
+      lastInput=performance.now();},
+    off(){langitAt=null;her.step=him.step=0;her.hold=him.hold=null;her.tilt=0;her.shut=him.shut=false;[her,him].forEach(p=>p.g.scale.setScalar(S));steps.forEach(st=>{st.k=0;st.g.visible=false;});plukS.visible=false;},
+    batal(){if(done)return;self.off();if(!landed){her.g.position.set(o.hx,o.hy,o.hz);him.g.position.set(o.mx,H(o.mx,o.mz),o.mz);}}};
+  return self;}
 const SONG=['🎵 Ada yang senyum di loket tiga… antreannya jadi nggak kerasa 🎵','🎵 Kamu capek? Sini senderan… bahuku gratis, nggak pakai nomor antrean 🎵','🎵 Fiji, salju, sama Mesir… nanti kita centang satu-satu 🎵','🎵 Selamat tidur, yang paling kuat… besok aku nyanyi lagi, lebih fals 🎵'];
 /* senja */
 const sunGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:0xff9a5c,transparent:true,opacity:0,depthWrite:false,fog:false}));sunGlow.scale.setScalar(13);scene.add(sunGlow);
@@ -1231,17 +1297,20 @@ Object.assign(ACTS,{
       him.anchor=()=>({x:wx(0,0),y:my,z:wz(0,0),ry});her.anchor=t=>({x:hx,y:H(hx,hz),z:hz,ry:Math.atan2(wx(0,0)-hx,wz(0,0)-hz)+.35+Math.sin(t*1.3)*.05});tk.nt=0;tk.li=0;tk.lt=.8;
       /* rekaman asli: adegannya ngikutin panjang lagunya. kalau musik dimatiin, balik ke lirik lucu */
       if(MUSIC.on&&MUSIC.decks){if(MUSIC.cur==='nyanyi'){const m=MUSIC.decks[MUSIC.d];m.a.loop=false;m.a.currentTime=0;}
-        const L=[[1.5,him,'aku','Ini beneran suaraku. Kalau fals, pura-pura nggak denger ya.',5000],[24,her,'kamu','(eh… dia beneran nyanyi)',3800],[52,him,'aku','Lagunya cocok ya, sama malam di sini.',4600],[84,her,'kamu','(jangan berhenti dulu)',3800]];let li=0,wait=0,ri=0,lj=0;her.pose='sway';
+        const L=[[1.5,him,'aku','Ini beneran suaraku. Kalau fals, pura-pura nggak denger ya.',5000],[24,her,'kamu','(eh… dia beneran nyanyi)',3800],[40,him,'aku','Lagunya cocok ya, sama malam di sini.',4600]];let li=0,wait=0,ri=0,lj=0,sky=null;her.pose='sway';
         tk.upd=dt=>{if(tk.sung){if(tk.t-tk.t1>7)stopAct();return;}const m=MUSIC.decks[MUSIC.d],ok=MUSIC.cur==='nyanyi'&&m.k==='nyanyi',c=ok?m.a.currentTime:0;tk.nt-=dt;if(tk.nt<0){tk.nt=.8;noteBurst(px,y+1.05,pz);}
           if(ok){const c2=c+.05;for(;ri<NADA.r.length&&NADA.r[ri][0]<=c2;ri++)if(c2-NADA.r[ri][0]<.2){KEY.r=1;KEY.rp=NADA.r[ri][1];}for(;lj<NADA.l.length&&NADA.l[lj][0]<=c2;lj++)if(c2-NADA.l[lj][0]<.2){KEY.l=1;KEY.lp=lj%4;if(lj%8===0)konserC++;}
-            KEY.b=Math.PI*(c-BEAT0)/(BEATP*2);const sy=(c>25&&c<30.5)||(c>57.5&&c<62.5)||(c>85&&c<91)||(c>103&&c<108);her.pose=sy?'shy':'sway';her.shut=sy&&(c%9)>1.2;her.blushK+=((sy?.4:.12)-her.blushK)*Math.min(1,dt*2);
+            KEY.b=Math.PI*(c-BEAT0)/(BEATP*2);const sy=(c>25&&c<30.5)||(c>103.5&&c<107);
+            if(!sky&&c>=LANGIT0&&c<LANGIT0+3)sky=tk.sky=langit({mx:wx(0,0),mz:wz(0,0),my,mry:ry,hx,hz,hy:H(hx,hz),hry:Math.atan2(wx(0,0)-hx,wz(0,0)-hz)+.35,px,pz,jalan:[[wx(.62,-.12),wz(.62,-.12)],[wx(.98,.35),wz(.98,.35)]]});
+            if(sky&&!sky.done)sky.upd(dt,c);else{her.pose=sy?'shy':'sway';her.shut=sy&&(c%9)>1.2;}
+            her.blushK+=((sy?.4:.12)-her.blushK)*Math.min(1,dt*2);
             konserE+=((+(NADA.e[Math.floor(c*5)]||0))/9-konserE)*Math.min(1,dt*4);}
           if(ok&&!tk.fd&&m.a.duration-c<1.6){tk.fd=true;musFade(m,0,1.4);}
           if(li<L.length&&c>=L[li][0]){const q=L[li++];say(q[1],q[2],q[3],q[4]);if(q[1]===her)her.blushK=.35;}
-          wait+=c>0?-wait:dt;if((ok&&m.a.ended)||wait>15||!MUSIC.on){tk.sung=true;tk.t1=tk.t;him.pose='sit';her.pose='clap';her.shut=false;store.set('pulau_konser',true);dotPiano();toast('(dia tepuk tangan pelan, malu-malu) 👏');her.blushK=.4;heartBurst(hx,y+1.1,hz,8);say(him,'aku','Udah, segitu aja. Jantungku mau copot.',4600);}};return;}
+          wait+=c>0?-wait:dt;if((ok&&m.a.ended)||wait>15||!MUSIC.on){tk.sung=true;tk.t1=tk.t;him.pose='sit';her.pose='clap';her.shut=false;store.set('pulau_konser',true);dotPiano();toast('(dia tepuk tangan pelan, malu-malu) 👏');her.blushK=.3;heartBurst(hx,y+1.1,hz,2);say(him,'aku','Udah, segitu aja. Makasih udah dengerin.',4600);}};return;}
       tk.upd=dt=>{tk.nt-=dt;if(tk.nt<0){tk.nt=.5;KEY.r=1;KEY.rp=Math.random()*9|0;if(Math.random()<.5)KEY.l=1;KEY.b+=.6;her.pose='sway';noteBurst(px,y+1.05,pz);}tk.lt-=dt;
         if(tk.lt<0&&tk.li<=SONG.length){if(tk.li<SONG.length){say(him,'aku',SONG[tk.li],4300);tk.lt=4.6;}else{toast('(dia tepuk tangan pelan, malu-malu) 👏');her.blushK=.3;heartBurst(hx,y+1.1,hz,4);tk.lt=99;}tk.li++;}};});
-    tk.end=()=>{piano.visible=false;konserOn=false;if(!wasNight)setNight(false);};}
+    tk.end=()=>{if(tk.sky)tk.sky.batal();piano.visible=false;konserOn=false;if(!wasNight)setNight(false);};}
 });
 const MENU=[['romantis berdua',[['peluk','🫂','peluk'],['kening','😚','cium kening'],['bunga','🌷','dipetikin bunga'],['nyanyi','🎹','dinyanyiin'],['gendong','🫶','digendong'],['dansa','💃','dansa'],['gandeng','🤝','gandengan tangan'],['hujan','☂️','sepayung berdua']]],
   ['suasana',[['senja','🌅','lihat senja'],['unggun','🔥','api unggun'],['kunang','✨','kunang-kunang'],['kembangapi','🎆','kembang api'],['bintang','🌠','lihat bintang'],['lentera','🏮','lentera harapan']]],
